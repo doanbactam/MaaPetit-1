@@ -2972,7 +2972,6 @@ export default {
     owned: 'Owned',
     oneClickLayout: 'Open in Solver',
     familyCountHint: '{{count}} flower families · Click a family to view recipes & breeding trees',
-    chooseFamily: 'Choose family',
     selectTargetTitle: '{{family}} · Choose Target Color',
     totalColors: '{{count}} colors',
     genBase: 'Base',

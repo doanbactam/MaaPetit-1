@@ -2934,7 +2934,6 @@ export default {
     owned: '보유 중',
     oneClickLayout: '솔버에서 배치',
     familyCountHint: '총 {{count}}개 꽃 계열 · 계열을 클릭해 레시피 및 교배 트리 확인',
-    chooseFamily: '꽃 계열 선택',
     selectTargetTitle: '{{family}} · 목표 색상 선택',
     totalColors: '총 {{count}}색',
     genBase: '기본',

@@ -2904,7 +2904,6 @@ export default {
     owned: '已擁有',
     oneClickLayout: '去雙約束排陣',
     familyCountHint: '共 {{count}} 個花系 · 點擊花系查看配方與繁育路線',
-    chooseFamily: '選擇花系',
     selectTargetTitle: '{{family}} · 選擇目標花色',
     totalColors: '共 {{count}} 色',
     genBase: '基礎',

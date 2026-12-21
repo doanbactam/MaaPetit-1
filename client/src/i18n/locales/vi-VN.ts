@@ -2893,7 +2893,6 @@ export default {
     owned: 'Đã có',
     oneClickLayout: 'Bố trí ngay',
     familyCountHint: '{{count}} họ hoa · Nhấn vào một họ để xem công thức & cây lai tạo',
-    chooseFamily: 'Chọn họ hoa',
     selectTargetTitle: '{{family}} · Chọn màu mục tiêu',
     totalColors: '{{count}} màu',
     genBase: 'Gốc',

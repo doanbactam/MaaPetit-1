@@ -272,7 +272,6 @@ export function CookingWorkbenchModal({
 
   // 「筛选」面板里生效的条件数，面板收起时显示在按钮上
   const advancedFilterCount = [
-    category !== 'all',
     appliance !== 'all',
     buffFamily !== 'all',
     quality !== 'all',
@@ -605,51 +604,37 @@ export function CookingWorkbenchModal({
 
                   <HandbookLayoutToggle value={layout} onChange={setLayout} />
                 </HandbookFilterRow>
-                {category !== 'all' && !filtersOpen && (
-                  <HandbookFilterRow className="border-t border-border pt-2 text-xs">
+                <HandbookFilterRow className="border-t border-border pt-2 text-xs">
+                  <span className="font-semibold text-text-secondary mr-1" data-cooking-category-row>
+                    {t('cookingWorkbench.category')}
+                  </span>
+                  <button
+                    type="button"
+                    aria-pressed={category === 'all'}
+                    onClick={() => setCategory('all')}
+                    className={clsx('mp-dex-chip sm', category === 'all' && 'active')}
+                  >
+                    <span>{t('cookingWorkbench.all')}</span>
+                    <span className="opacity-75 tabular-nums">{totalRecipes}</span>
+                  </button>
+                  {DISH_CATEGORIES.map((cat) => (
                     <button
+                      key={cat.id}
                       type="button"
-                      aria-pressed="true"
-                      onClick={() => setCategory('all')}
-                      className="mp-dex-chip sm active"
-                      data-cooking-category-active
+                      aria-pressed={category === cat.id}
+                      onClick={() => setCategory(cat.id)}
+                      data-mp-tooltip={getCategoryHint(cat.id)}
+                      className={clsx('mp-dex-chip sm', category === cat.id && 'active')}
                     >
-                      <span>{getCategoryLabel(category)}</span>
-                      <span aria-hidden="true">×</span>
+                      <span>{getCategoryLabel(cat.id)}</span>
+                      <span className="opacity-75 tabular-nums">
+                        {categoryCounts[cat.id] ?? 0}
+                      </span>
                     </button>
-                  </HandbookFilterRow>
-                )}
+                  ))}
+                </HandbookFilterRow>
                 {filtersOpen && (
                   <>
-                    <HandbookFilterRow className="border-t border-border pt-2 text-xs">
-                      <span className="font-semibold text-text-secondary mr-1" data-cooking-category-row>
-                        {t('cookingWorkbench.category')}
-                      </span>
-                      <button
-                        type="button"
-                        aria-pressed={category === 'all'}
-                        onClick={() => setCategory('all')}
-                        className={clsx('mp-dex-chip sm', category === 'all' && 'active')}
-                      >
-                        <span>{t('cookingWorkbench.all')}</span>
-                        <span className="opacity-75 tabular-nums">{totalRecipes}</span>
-                      </button>
-                      {DISH_CATEGORIES.map((cat) => (
-                        <button
-                          key={cat.id}
-                          type="button"
-                          aria-pressed={category === cat.id}
-                          onClick={() => setCategory(cat.id)}
-                          data-mp-tooltip={getCategoryHint(cat.id)}
-                          className={clsx('mp-dex-chip sm', category === cat.id && 'active')}
-                        >
-                          <span>{getCategoryLabel(cat.id)}</span>
-                          <span className="opacity-75 tabular-nums">
-                            {categoryCounts[cat.id] ?? 0}
-                          </span>
-                        </button>
-                      ))}
-                    </HandbookFilterRow>
                     <HandbookFilterRow className="border-t border-border pt-2">
                       <button
                         type="button"
