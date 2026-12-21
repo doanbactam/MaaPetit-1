@@ -2915,6 +2915,7 @@ export default {
     owned: '已拥有',
     oneClickLayout: '去双约束排阵',
     familyCountHint: '共 {{count}} 个花系 · 点击花系查看配方与繁育路线',
+    chooseFamily: '选择花系',
     selectTargetTitle: '{{family}} · 选择目标花色',
     totalColors: '共 {{count}} 色',
     genBase: '基础',

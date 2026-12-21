@@ -111,6 +111,8 @@ describe('workbench detail navigation', () => {
     expect(sort?.className).toContain('mp-seg-item');
     expect(sort?.className).toContain('is-active');
     expect(sort?.className).toContain('text-text-primary');
+    const filtersToggle = buttons.find((entry) => entry.getAttribute('data-cooking-filters-toggle') !== null)!;
+    await click(filtersToggle);
     for (const label of [
       i18n.t('cookingWorkbench.category'),
     ]) {
@@ -310,6 +312,43 @@ describe('cooking ingredient card reverse lookup', () => {
     for (const name of excluded) expect(cards().some((card) => card.includes(name)), name).toBe(false);
     await click(button(`${ingredient} ×`));
     expect(cards()).toHaveLength(165);
+  });
+});
+
+describe('flower family rows', () => {
+  const familyRows = () =>
+    dom.document.body.elements().find((entry) => entry.getAttribute('data-flower-family-rows') !== null);
+  const familyToggle = () =>
+    buttons().find((entry) => entry.getAttribute('data-flower-family-toggle') !== null)!;
+  const selectedFamily = () =>
+    dom.document.body.elements().find((entry) => entry.getAttribute('data-flower-selected-family') !== null);
+
+  it('hides the three family rows until Choose family opens, then still switches family', { timeout: 20_000 }, async () => {
+    await render(React.createElement(FlowerWorkbenchModal, { open: true, onClose }));
+    expect(familyRows()).toBeUndefined();
+    expect(selectedFamily()?.getAttribute('data-flower-selected-family')).toBe('moon_rose');
+    expect(text(familyToggle())).toBe(i18n.t('flowerWorkbench.chooseFamily'));
+    expect(dom.document.body.elements('article').some((entry) => entry.getAttribute('data-flower-card') === 'pink')).toBe(true);
+
+    await click(familyToggle());
+    expect(familyRows()).toBeDefined();
+    expect(familyRows()!.elements().filter((entry) => entry.getAttribute('data-flower-family-group') !== null)).toHaveLength(3);
+    const daisy = buttons().find((entry) => text(entry).includes('雏菊') && entry.getAttribute('aria-pressed') !== null)!;
+    await click(daisy);
+    expect(selectedFamily()?.getAttribute('data-flower-selected-family')).toBe('daisy');
+    expect(familyRows()).toBeUndefined();
+    expect(dom.document.body.elements('article').some((entry) => entry.getAttribute('data-flower-card') === 'pink')).toBe(false);
+  });
+
+  it('lets search select a matching family while the family rows stay closed', { timeout: 20_000 }, async () => {
+    await render(React.createElement(FlowerWorkbenchModal, { open: true, onClose }));
+    const search = dom.document.body
+      .elements('input')
+      .find((entry) => entry.getAttribute('placeholder') === i18n.t('flowerWorkbench.searchPlaceholder'))!;
+    await React.act(async () => search.input('雏菊'));
+    dom.flushFrames();
+    expect(familyRows()).toBeUndefined();
+    expect(selectedFamily()?.getAttribute('data-flower-selected-family')).toBe('daisy');
   });
 });
 

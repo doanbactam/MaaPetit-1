@@ -2946,6 +2946,7 @@ export default {
     owned: '所持済み',
     oneClickLayout: '配置計算機で組む',
     familyCountHint: '全 {{count}} 花種 · クリックしてレシピと交配ツリーを表示',
+    chooseFamily: '花種を選ぶ',
     selectTargetTitle: '{{family}} · 目標花色を選択',
     totalColors: '全 {{count}} 色',
     genBase: '基本',
