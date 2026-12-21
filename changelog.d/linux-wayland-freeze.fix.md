@@ -1,0 +1,1 @@
+- (Linux) 修复 Wayland 会话下客户端窗口可能卡住、空白或停止刷新的问题。 @doanbactam

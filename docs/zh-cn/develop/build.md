@@ -101,7 +101,7 @@ pnpm run build:app                                      # release: client/src-ta
 - `启动游戏` 与 `关闭游戏` 仅面向 Windows 端，在 Linux 任务列表中保持隐藏。
 - 调试信息悬浮窗仅支持 Windows；Linux 端不显示设置入口，也不会创建悬浮窗窗口。
 - GNOME 默认不显示托盘图标时，安装并启用 AppIndicator/KStatusNotifierItem 扩展；托盘初始化失败只记录日志，不影响主窗口。
-- Wayland 下若 WebKitGTK 出现空白窗口，可用 `WEBKIT_DISABLE_DMABUF_RENDERER=1 pnpm run dev:app` 重试。
+- Wayland 会话下客户端会在启动时设置 `WEBKIT_DMABUF_RENDERER_FORCE_SHM=1`，改用共享内存传输，避免 WebKitGTK 的 DMA-BUF 路径与合成器失步后窗口卡住或空白。若已手动设置 `WEBKIT_DMABUF_RENDERER_FORCE_SHM`、`WEBKIT_DISABLE_DMABUF_RENDERER` 或 `WEBKIT_FORCE_DMABUF_RENDERER`，客户端不会覆盖。
 - 只运行 `cargo build --release` 或 `cargo build` 得到的是仍指向 Vite dev server 的调试版前端（窗口里显示 `Could not connect to localhost:1420`）；需要独立运行时请使用 `tauri build --no-bundle --debug` 或 `pnpm run build:app`。
 - 若系统 OpenSSL 为 4.x（如 Fedora 45+）而 `cargo check` 在 `openssl-sys`（经 `native-tls` 引入）的 build script 中止，通常是本地 `Cargo.lock` 落后：执行 `cargo update -p openssl --precise 0.10.82` 后重试。当前锁定的 `openssl 0.10.82` / `openssl-sys 0.9.118` 已支持 OpenSSL 4.x，OpenSSL 3.x 与 4.x 发行版均可直接构建。
 - **新版界面（#297）的 Linux 实机走查记录**（2026-12-11，Fedora 45 / GNOME Shell 51.1 / Wayland / WebKitGTK 2.54.3 / 3072×1920 @2x）：

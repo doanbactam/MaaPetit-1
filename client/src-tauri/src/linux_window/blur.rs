@@ -6,7 +6,7 @@ use gdk_wayland_sys::{
 use gtk::{
     glib::{
         source::unix_fd_add_local,
-        translate::IntoGlib,
+        translate::{IntoGlib, ToGlibPtr},
         ControlFlow::{Break, Continue},
         IOCondition,
     },
@@ -22,7 +22,6 @@ use tauri::WebviewWindow;
 use wayland_client::{
     backend::{Backend, ObjectId},
     delegate_noop,
-    globals::{registry_queue_init, GlobalList, GlobalListContents},
     protocol::{
         wl_compositor::WlCompositor,
         wl_region::WlRegion,
@@ -49,24 +48,18 @@ pub(super) fn install(native: &ApplicationWindow, window: &WebviewWindow, chrome
     let Some(connection) = connection(&native.display()) else {
         return;
     };
-    let Ok((globals, mut queue)) = registry_queue_init(&connection) else {
-        return;
-    };
-    let handle = queue.handle();
-    let mut state = State::default();
-    state.refresh(&globals, &handle);
-    if matches!(state.manager, Some(Standard { .. })) {
-        // The standard protocol advertises capabilities after binding.
-        if queue.roundtrip(&mut state).is_err() {
-            globals.destroy();
-            return;
-        }
-    }
+    // Share GDK's wl_display, but never read or roundtrip on this socket.
+    // GDK owns the reader; a blocking roundtrip here can freeze the GTK loop.
+    let queue = connection.new_event_queue();
+    let registry = connection.display().get_registry(&queue.handle(), ());
+    let _ = connection.flush();
     let fd = connection.as_fd().as_raw_fd();
     let session = Rc::new(RefCell::new(Some(Session {
         connection,
-        state,
-        globals,
+        state: State {
+            registry: Some(registry),
+            ..State::default()
+        },
         queue,
     })));
     let chrome = chrome.clone();
@@ -96,42 +89,41 @@ pub(super) fn install(native: &ApplicationWindow, window: &WebviewWindow, chrome
         }
     });
 
-    // GTK reads the socket. Only dispatch events from our private queue.
+    // Watch at idle priority so GDK's default-priority source reads first.
+    // This callback only drains events already queued for our objects.
     let source = Rc::new(Cell::new(None));
     let running = Rc::clone(&source);
     let events = Rc::clone(&session);
     let widget = native.downgrade();
     let errors = IOCondition::HUP | IOCondition::ERR | IOCondition::NVAL;
 
-    source.set(Some(unix_fd_add_local(
-        fd,
-        IOCondition::IN | errors,
-        move |_, condition| {
-            let mut slot = events.borrow_mut();
-            let Some(session) = slot.as_mut() else {
-                return Break;
-            };
-            if !condition.intersects(errors) {
-                if let Ok(changed) = session.dispatch() {
-                    let enabled = session.state.enabled();
-                    drop(slot);
-                    if changed {
-                        chrome.set_blur(&window, enabled);
-                        if let Some(native) = widget.upgrade() {
-                            native.queue_draw();
-                        }
+    let watch = unix_fd_add_local(fd, IOCondition::IN | errors, move |_, condition| {
+        let mut slot = events.borrow_mut();
+        let Some(session) = slot.as_mut() else {
+            return Break;
+        };
+        if !condition.intersects(errors) {
+            if let Ok(changed) = session.dispatch() {
+                let enabled = session.state.enabled();
+                drop(slot);
+                if changed {
+                    chrome.set_blur(&window, enabled);
+                    if let Some(native) = widget.upgrade() {
+                        native.queue_draw();
                     }
-                    return Continue;
                 }
+                return Continue;
             }
-            running.take();
-            if let Some(session) = slot.take() {
-                session.close();
-            }
-            chrome.set_blur(&window, false);
-            Break
-        },
-    )));
+        }
+        running.take();
+        if let Some(session) = slot.take() {
+            session.close();
+        }
+        chrome.set_blur(&window, false);
+        Break
+    });
+    lower_watch_priority(&watch);
+    source.set(Some(watch));
     native.connect_destroy(move |_| {
         if let Some(id) = source.take() {
             id.remove();
@@ -140,6 +132,19 @@ pub(super) fn install(native: &ApplicationWindow, window: &WebviewWindow, chrome
             session.close();
         }
     });
+}
+
+fn lower_watch_priority(source_id: &gtk::glib::SourceId) {
+    let Some(source) = gtk::glib::MainContext::default().find_source_by_id(source_id) else {
+        return;
+    };
+    // SAFETY: the source was just attached to the default main context.
+    unsafe {
+        gtk::glib::ffi::g_source_set_priority(
+            source.to_glib_none().0,
+            gtk::glib::ffi::G_PRIORITY_DEFAULT_IDLE,
+        );
+    }
 }
 
 fn connection(display: &gdk::Display) -> Option<Connection> {
@@ -175,17 +180,14 @@ fn surface(connection: &Connection, window: &gdk::Window) -> Option<WlSurface> {
 struct Session {
     connection: Connection,
     state: State,
-    globals: GlobalList,
     queue: EventQueue<State>,
 }
 
 impl Session {
     fn dispatch(&mut self) -> Result<bool, DispatchError> {
         let before = self.state.enabled();
-        if self.queue.dispatch_pending(&mut self.state)? == 0 {
-            return Ok(false);
-        }
-        let rebound = self.state.refresh(&self.globals, &self.queue.handle());
+        self.queue.dispatch_pending(&mut self.state)?;
+        let rebound = self.state.refresh(&self.queue.handle());
         if rebound {
             self.flush();
         }
@@ -200,7 +202,7 @@ impl Session {
     fn close(mut self) {
         self.state.detach();
         self.state.manager = None;
-        self.globals.destroy();
+        self.state.registry = None;
         let _ = self.queue.flush();
     }
 }
@@ -239,12 +241,20 @@ impl Drop for SurfaceBlur {
     }
 }
 
+#[derive(Clone)]
+struct AdvertisedGlobal {
+    name: u32,
+    interface: String,
+}
+
 #[derive(Default)]
 struct State {
     effect: Option<SurfaceBlur>,
     surface: Option<WlSurface>,
     manager: Option<Manager>,
     compositor: Option<WlCompositor>,
+    registry: Option<WlRegistry>,
+    advertised: Vec<AdvertisedGlobal>,
 }
 
 impl State {
@@ -286,30 +296,49 @@ impl State {
         };
     }
 
-    fn refresh(&mut self, globals: &GlobalList, handle: &QueueHandle<Self>) -> bool {
-        let (standard, plasma) = globals.contents().with_list(|list| {
-            let find = |interface| {
-                list.iter()
-                    .find(|entry| entry.interface == interface)
-                    .map(|entry| entry.name)
-            };
-            (
-                find(Effects::interface().name),
-                find(KWin::interface().name),
-            )
-        });
+    fn advertised_global(&self, interface: &str) -> Option<&AdvertisedGlobal> {
+        self.advertised
+            .iter()
+            .find(|entry| entry.interface == interface)
+    }
+
+    fn refresh(&mut self, handle: &QueueHandle<Self>) -> bool {
+        let standard = self
+            .advertised_global(Effects::interface().name)
+            .map(|entry| entry.name);
+        let plasma = self
+            .advertised_global(KWin::interface().name)
+            .map(|entry| entry.name);
+        let compositor = self
+            .advertised_global(WlCompositor::interface().name)
+            .map(|entry| entry.name);
+        let Some(registry) = self.registry.clone() else {
+            return false;
+        };
+        let mut rebound = false;
+        if self.compositor.is_none() {
+            if let Some(compositor_name) = compositor {
+                self.compositor = Some(registry.bind(compositor_name, 1, handle, ()));
+                rebound = true;
+            }
+        }
         let current = self.manager.as_ref().map(|active| match active {
             Standard { name, .. } | Plasma { name, .. } => *name,
         });
         if standard.or(plasma) == current {
-            return false;
+            if rebound && self.surface.is_some() && self.effect.is_none() {
+                let surface = self.surface.take();
+                self.attach(surface, handle);
+            }
+            return rebound;
         }
         let surface = self.surface.take();
         self.effect = None;
-        let registry = globals.registry();
         self.manager = if let Some(name) = standard {
             if self.compositor.is_none() {
-                self.compositor = globals.bind(handle, 1..=1, ()).ok();
+                if let Some(compositor_name) = compositor {
+                    self.compositor = Some(registry.bind(compositor_name, 1, handle, ()));
+                }
             }
             Some(Standard {
                 name,
@@ -327,16 +356,31 @@ impl State {
     }
 }
 
-impl Dispatch<WlRegistry, GlobalListContents> for State {
+impl Dispatch<WlRegistry, ()> for State {
     fn event(
-        _: &mut Self,
+        state: &mut Self,
         _: &WlRegistry,
-        _: wl_registry::Event,
-        _: &GlobalListContents,
+        event: wl_registry::Event,
+        _: &(),
         _: &Connection,
         _: &QueueHandle<Self>,
     ) {
-        // GlobalList updates its snapshot before dispatching this event.
+        match event {
+            wl_registry::Event::Global {
+                name, interface, ..
+            } => {
+                if let Some(existing) = state.advertised.iter_mut().find(|entry| entry.name == name)
+                {
+                    existing.interface = interface;
+                } else {
+                    state.advertised.push(AdvertisedGlobal { name, interface });
+                }
+            }
+            wl_registry::Event::GlobalRemove { name } => {
+                state.advertised.retain(|entry| entry.name != name);
+            }
+            _ => {}
+        }
     }
 }
 
