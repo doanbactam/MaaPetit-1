@@ -111,6 +111,8 @@ describe('workbench detail navigation', () => {
     expect(sort?.className).toContain('mp-seg-item');
     expect(sort?.className).toContain('is-active');
     expect(sort?.className).toContain('text-text-primary');
+    const filtersToggle = buttons.find((entry) => entry.getAttribute('data-cooking-filters-toggle') !== null)!;
+    await click(filtersToggle);
     for (const label of [
       i18n.t('cookingWorkbench.category'),
     ]) {
@@ -310,6 +312,43 @@ describe('cooking ingredient card reverse lookup', () => {
     for (const name of excluded) expect(cards().some((card) => card.includes(name)), name).toBe(false);
     await click(button(`${ingredient} ×`));
     expect(cards()).toHaveLength(165);
+  });
+});
+
+describe('flower family rows', () => {
+  const familyRows = () =>
+    dom.document.body.elements().find((entry) => entry.getAttribute('data-flower-family-rows') !== null);
+  const groupTabs = () =>
+    buttons().filter((entry) => entry.getAttribute('data-flower-family-group-tab') !== null);
+  const familyChip = (name: string) =>
+    familyRows()?.elements('button').find((entry) => text(entry).includes(name) && entry.getAttribute('aria-pressed') !== null);
+
+  it('shows group tabs and permanent family chips on first render, then switches to Starsea', { timeout: 20_000 }, async () => {
+    await render(React.createElement(FlowerWorkbenchModal, { open: true, onClose }));
+    expect(dom.document.body.elements().find((entry) => entry.getAttribute('data-flower-family-groups') !== null)).toBeDefined();
+    expect(groupTabs().map((entry) => entry.getAttribute('data-flower-family-group-tab'))).toEqual(['permanent', 'starsea', 'seasonal']);
+    expect(familyChip('月季')).toBeDefined();
+    expect(familyChip('雏菊')).toBeDefined();
+    expect(familyChip('小丽花')).toBeUndefined();
+    expect(dom.document.body.elements('article').some((entry) => entry.getAttribute('data-flower-card') === 'pink')).toBe(true);
+
+    await click(groupTabs().find((entry) => entry.getAttribute('data-flower-family-group-tab') === 'starsea')!);
+    expect(familyChip('小丽花')?.getAttribute('aria-pressed')).toBe('true');
+    expect(familyChip('风铃草')).toBeDefined();
+    expect(familyChip('月季')).toBeUndefined();
+    expect(dom.document.body.elements('article').some((entry) => entry.getAttribute('data-flower-card') === 'pink')).toBe(false);
+  });
+
+  it('lets search select a matching family while the permanent chips stay visible', { timeout: 20_000 }, async () => {
+    await render(React.createElement(FlowerWorkbenchModal, { open: true, onClose }));
+    const search = dom.document.body
+      .elements('input')
+      .find((entry) => entry.getAttribute('placeholder') === i18n.t('flowerWorkbench.searchPlaceholder'))!;
+    await React.act(async () => search.input('雏菊'));
+    dom.flushFrames();
+    expect(familyChip('雏菊')?.getAttribute('aria-pressed')).toBe('true');
+    expect(familyRows()).toBeDefined();
+    expect(groupTabs().find((entry) => entry.getAttribute('data-flower-family-group-tab') === 'permanent')?.getAttribute('aria-pressed')).toBe('true');
   });
 });
 

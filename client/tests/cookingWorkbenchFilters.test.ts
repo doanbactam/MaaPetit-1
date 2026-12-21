@@ -90,3 +90,24 @@ describe('the In stock filter across accounts', () => {
     expect(toggle()!.getAttribute('aria-pressed')).toBe('false');
   });
 });
+
+describe('cooking category chips', () => {
+  const categoryRow = () =>
+    dom.document.body.elements('span').find((entry) => entry.getAttribute('data-cooking-category-row') != null);
+  const simpleChip = () =>
+    dom.document.body.elements('button').find((entry) => entry.textContent.includes('简单菜') && entry.getAttribute('aria-pressed') != null);
+
+  it('shows the category chip row on first render and filters without opening advanced filters', { timeout: 15000 }, async () => {
+    await React.act(async () => root!.render(React.createElement(CookingWorkbenchModal, { open: true, onClose: () => {} })));
+    expect(categoryRow()).toBeDefined();
+    expect(simpleChip()).toBeDefined();
+    expect(cards()).toHaveLength(CUISINE_RECIPES.length);
+    expect(filtersButton()!.getAttribute('aria-expanded')).toBe('false');
+
+    await React.act(async () => simpleChip()!.click());
+    const simpleCount = CUISINE_RECIPES.filter((recipe) => recipe.category === 'simple').length;
+    expect(cards()).toHaveLength(simpleCount);
+    expect(filtersButton()!.getAttribute('aria-expanded')).toBe('false');
+    expect(toggle()).toBeUndefined();
+  });
+});

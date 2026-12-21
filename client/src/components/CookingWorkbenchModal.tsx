@@ -605,7 +605,7 @@ export function CookingWorkbenchModal({
                   <HandbookLayoutToggle value={layout} onChange={setLayout} />
                 </HandbookFilterRow>
                 <HandbookFilterRow className="border-t border-border pt-2 text-xs">
-                  <span className="font-semibold text-text-secondary mr-1">
+                  <span className="font-semibold text-text-secondary mr-1" data-cooking-category-row>
                     {t('cookingWorkbench.category')}
                   </span>
                   <button

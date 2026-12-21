@@ -125,7 +125,7 @@ const GARDEN_SIZE_PRESETS = [
 
 type WorkbenchTab = 'recipes' | 'simulator';
 
-/** 花系点选按这三类各占一行 */
+/** 花系按这三类分组，页签一次只展开一组 */
 const FLOWER_FAMILY_GROUPS = ['permanent', 'starsea', 'seasonal'] as const;
 
 interface FlowerWorkbenchModalProps {
@@ -913,6 +913,8 @@ export function FlowerWorkbenchModal({
   const matchingFamilies = (search: string) =>
     FLOWER_FAMILIES.filter(({ id }) => getFamilyColorTiers(id).some(({ color }) => matchesFamily(id, color, search)));
   const visibleFamilies = matchingFamilies(query);
+  const selectedGroup =
+    FLOWER_FAMILIES.find((fam) => fam.id === selectedFamily)?.category ?? FLOWER_FAMILY_GROUPS[0];
   const visibleColors = familyTiers.filter(({ color }) => matchesFamily(selectedFamily, color) &&
     matchesProgress(progressFilter, owned.has(flowerKey(selectedFamily, color))));
   const qualityOf = (color: FlowerColorId, generation: number) =>
@@ -1465,48 +1467,59 @@ export function FlowerWorkbenchModal({
                   <HandbookLayoutToggle value={layout} onChange={setLayout} />
                 </HandbookFilterRow>
 
-                {/* 花系按常驻 / 星海 / 赛季分三行，每行自动换行，不用横向滚动 */}
-                <div className="pt-2 border-t border-border/60 flex flex-col gap-1.5" data-flower-family-rows>
+                <div className="pt-2 border-t border-border/60 flex flex-wrap items-center gap-1.5" data-flower-family-groups>
                   {FLOWER_FAMILY_GROUPS.map((group) => {
-                    const families = visibleFamilies.filter((fam) => fam.category === group);
-                    if (families.length === 0) return null;
+                    const hasMatch = visibleFamilies.some((fam) => fam.category === group);
+                    if (!hasMatch && group !== selectedGroup) return null;
+                    const active = group === selectedGroup;
                     return (
-                      <div key={group} className="flex items-start gap-2" data-flower-family-group={group}>
-                        <span className="w-16 shrink-0 pt-1 text-caption font-semibold text-text-muted">
-                          {getFlowerCategoryLabel(group)}
-                        </span>
-                        <div className="flex min-w-0 flex-1 flex-wrap gap-1.5">
-                          {families.map((fam) => {
-                            const active = fam.id === selectedFamily;
-                            const tiers = getFamilyColorTiers(fam.id);
-                            const famOwned = tiers.filter((item) =>
-                              owned.has(flowerKey(fam.id, item.color)),
-                            ).length;
-                            return (
-                              <button
-                                key={fam.id}
-                                aria-pressed={active}
-                                type="button"
-                                onClick={() => handleSelectFamily(fam.id)}
-                                className={clsx('mp-dex-chip sm', active && 'active')}
-                              >
-                                {tiers[0] && (
-                                  <HandbookItemIcon
-                                    name={getFlowerIconName(fam.id, tiers[0].color)}
-                                    size={15}
-                                  />
-                                )}
-                                <span>{getFamilyName(fam.id)}</span>
-                                <span className="opacity-70 tabular-nums text-caption">
-                                  {famOwned}/{tiers.length}
-                                </span>
-                              </button>
-                            );
-                          })}
-                        </div>
-                      </div>
+                      <button
+                        key={group}
+                        type="button"
+                        aria-pressed={active}
+                        data-flower-family-group-tab={group}
+                        onClick={() => {
+                          if (active) return;
+                          const first = visibleFamilies.find((fam) => fam.category === group);
+                          if (first) handleSelectFamily(first.id);
+                        }}
+                        className={clsx('mp-dex-chip sm', active && 'active')}
+                      >
+                        {getFlowerCategoryLabel(group)}
+                      </button>
                     );
                   })}
+                </div>
+                <div className="flex flex-wrap gap-1.5" data-flower-family-rows>
+                  {visibleFamilies
+                    .filter((fam) => fam.category === selectedGroup)
+                    .map((fam) => {
+                      const active = fam.id === selectedFamily;
+                      const tiers = getFamilyColorTiers(fam.id);
+                      const famOwned = tiers.filter((item) =>
+                        owned.has(flowerKey(fam.id, item.color)),
+                      ).length;
+                      return (
+                        <button
+                          key={fam.id}
+                          aria-pressed={active}
+                          type="button"
+                          onClick={() => handleSelectFamily(fam.id)}
+                          className={clsx('mp-dex-chip sm', active && 'active')}
+                        >
+                          {tiers[0] && (
+                            <HandbookItemIcon
+                              name={getFlowerIconName(fam.id, tiers[0].color)}
+                              size={15}
+                            />
+                          )}
+                          <span>{getFamilyName(fam.id)}</span>
+                          <span className="opacity-70 tabular-nums text-caption">
+                            {famOwned}/{tiers.length}
+                          </span>
+                        </button>
+                      );
+                    })}
                 </div>
               </div>
 
