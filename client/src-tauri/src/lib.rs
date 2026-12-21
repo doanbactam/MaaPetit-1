@@ -5,7 +5,11 @@ mod desktop_notification;
 mod debug_trace;
 mod debug_incidents;
 #[cfg(target_os = "linux")]
+mod linux_webkit;
+#[cfg(target_os = "linux")]
 mod linux_window;
+#[cfg(target_os = "linux")]
+pub use linux_webkit::configure_for_session;
 #[cfg(windows)]
 mod resize;
 mod tray;
@@ -194,6 +198,10 @@ fn session_marker_json() -> Option<String> {
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
+    // WebKitGTK 必须在 GTK 初始化前看到渲染传输环境变量，否则 Wayland 下可能卡住画面。
+    #[cfg(target_os = "linux")]
+    linux_webkit::configure_for_session();
+
     // 在初始化日志、清理 WebView2 缓存及构建 Tauri 前正式抢占同目录单实例锁，
     // 兜底处理冷启动瞬间并发双击导致的竞态。
     let instance_guard = match maapetit_storage::get_app_data_dir() {

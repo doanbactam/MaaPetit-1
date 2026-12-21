@@ -63,6 +63,7 @@ Solutions for the most common startup, window capture, simulated input, HDR, fis
   pw-cli list-objects Node | grep -i gamescope
   ```
 - **Tasks fail to spawn the Python Agent**: Run `uv sync` in the repository root (or set `MAAPETIT_PYTHON` to a Python 3.12 interpreter with `maafw`, `numpy`, `opencv-python`, and `scipy`), and launch dev mode via `cd client && pnpm run dev:app`. See [Build & Packaging](../develop/build.md#linux-development--runtime-experimental).
+- **The window freezes, stays blank, or stops refreshing while the process is still running**: On Wayland the client already asks WebKitGTK to use shared-memory transport. Restart the client. If the launch environment already sets `WEBKIT_DMABUF_RENDERER_FORCE_SHM`, `WEBKIT_DISABLE_DMABUF_RENDERER`, or `WEBKIT_FORCE_DMABUF_RENDERER`, that value is kept; unset those variables to restore the default compatibility path.
 - **`Start Game` and `Close Game` do not appear**: Both rely on Windows launcher paths and Win32 process APIs and are hidden on Linux by design; launch and close the game through your community launcher.
 
 ## Reporting Bugs & Exporting Diagnostic Logs

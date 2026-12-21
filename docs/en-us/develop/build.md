@@ -80,7 +80,7 @@ pnpm run build:app                                      # release: client/src-ta
 - `Start Game` and `Close Game` remain Windows-only and are hidden in Linux task lists.
 - The debug HUD overlay is Windows-only; Linux hides its settings entry and never creates the overlay window.
 - GNOME hides tray icons by default; install and enable the AppIndicator/KStatusNotifierItem extension. A failed tray init is only logged and does not affect the main window.
-- If WebKitGTK shows a blank window under Wayland, retry with `WEBKIT_DISABLE_DMABUF_RENDERER=1 pnpm run dev:app`.
+- On Wayland the client sets `WEBKIT_DMABUF_RENDERER_FORCE_SHM=1` at startup so WebKitGTK uses shared-memory transport. That avoids a DMA-BUF sync loss that can freeze or blank the window. Existing `WEBKIT_DMABUF_RENDERER_FORCE_SHM`, `WEBKIT_DISABLE_DMABUF_RENDERER`, or `WEBKIT_FORCE_DMABUF_RENDERER` values are left unchanged.
 - A bare `cargo build --release` or `cargo build` still points the webview at the Vite dev server (the window shows `Could not connect to localhost:1420`); use `tauri build --no-bundle --debug` or `pnpm run build:app` for standalone binaries.
 - If `cargo check` aborts inside `openssl-sys`'s (pulled in through `native-tls`) build script with OpenSSL 4.x installed (e.g. Fedora 45+), your local `Cargo.lock` is likely behind: run `cargo update -p openssl --precise 0.10.82` and retry. The pinned `openssl 0.10.82` / `openssl-sys 0.9.118` supports OpenSSL 4.x, so both OpenSSL 3.x and 4.x distributions build directly.
 - **Linux walkthrough for the redesigned UI (#297)** (2026-12-11, Fedora 45 / GNOME Shell 51.1 / Wayland / WebKitGTK 2.54.3 / 3072×1920 @2x):

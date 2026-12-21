@@ -69,6 +69,7 @@ MaaPetit 是完全公开源码与 GitHub Actions 构建流程的开源软件。�
   pw-cli list-objects Node | grep -i gamescope
   ```
 - **开始任务报 Python 解释器或依赖错误**：确认仓库根目录已执行 `uv sync`（或将 `MAAPETIT_PYTHON` 指向包含 `maafw` / `numpy` / `opencv-python` / `scipy` 的 Python 3.12 解释器），并在 `client/` 下通过 `pnpm run dev:app` 启动开发模式。构建与依赖说明见[本地构建与打包](../develop/build.md#linux-开发与运行实验性)。
+- **窗口卡住、空白，或画面不再刷新但进程仍在运行**：Wayland 下客户端会自动让 WebKitGTK 改用共享内存传输。请直接重新启动客户端。若启动环境已经设置了 `WEBKIT_DMABUF_RENDERER_FORCE_SHM`、`WEBKIT_DISABLE_DMABUF_RENDERER` 或 `WEBKIT_FORCE_DMABUF_RENDERER`，客户端会保留该设置；需要恢复默认兼容路径时，先取消这些变量再启动。
 - **任务列表里看不到「启动游戏」或「关闭游戏」**：这两个任务依赖 Windows 启动器与 Win32 进程接口，Linux 下按设计隐藏，请通过社区启动器手动启动与退出游戏。
 
 ## 遇到新 Bug 或识别异常如何反馈最有效
