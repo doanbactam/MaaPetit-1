@@ -336,6 +336,12 @@ describe('fishing detail session list collapse', () => {
     const container = await mount(
       React.createElement(FishingReportPanel, panelProps(makeData({ sessions, fish: { 虹鳟: 5 } }))),
     );
+    // Profit is hidden by default; reopen it from the layout editor before asserting the estimate.
+    await React.act(async () =>
+      container.elements('button').find((button) => button.textContent.includes('编辑布局'))!.click(),
+    );
+    const profitToggle = container.elements('label').find((el) => el.textContent.includes('收益估算'))!;
+    await React.act(async () => profitToggle.elements('input')[0].click());
     // Pick a species filter so the day estimate aggregates filteredSessions (not selectedDoc.fish).
     await React.act(async () =>
       container.elements('button').find((button) => button.textContent.includes('虹鳟'))!.click(),
