@@ -4042,6 +4042,10 @@ export default {
         title: '累計釣果の収益見積もり',
         emptyHint: '価格を見積もれる識別済み魚種がまだありません。魚名認識を有効にすると、累計の直売と旬魚スープの収益を自動で見積もります。',
       },
+      estimates: {
+        show: '収益見積もりを表示',
+        hide: '収益見積もりを隠す',
+      },
       ranking: {
         title: '全期間の魚種ランキング',
         searchPlaceholder: '魚種名で検索',
@@ -4464,6 +4468,7 @@ export default {
           cphTitle: '1時間あたり釣果',
           cphUnit: '匹/時',
           profitTitle: '見込み収益',
+          speciesTitle: '識別魚種',
         },
         empty: {
           cuteSubtitle: 'ウキがゆらゆら揺れて、水面の下から小魚たちが顔をのぞかせています～',
@@ -4487,7 +4492,7 @@ export default {
           emptyHint: '釣りを始めると効率と釣果のグラフが自動で表示されます。',
         },
         donut: {
-          title: '品質・星ランク割合',
+          title: '品質割合',
           modeLabel: 'ドーナツグラフ切替',
           modeQuality: '品質',
           modeStar: '星ランク推定',

@@ -3794,6 +3794,10 @@ export default {
         title: 'Ước tính thu nhập từ tổng số cá',
         emptyHint: 'Chưa có loài cá đã nhận dạng nào để định giá. Bật nhận dạng tên cá để tự động ước tính tổng thu nhập bán trực tiếp và nấu súp cá theo mùa.',
       },
+      estimates: {
+        show: 'Hiện ước tính thu nhập',
+        hide: 'Ẩn ước tính thu nhập',
+      },
       ranking: {
         title: 'Bảng xếp hạng loài cá toàn thời gian',
         searchPlaceholder: 'Tìm tên loài cá',
@@ -4216,6 +4220,7 @@ export default {
           cphTitle: 'Cá mỗi giờ',
           cphUnit: '/giờ',
           profitTitle: 'Thu nhập dự kiến',
+          speciesTitle: 'Loài đã nhận dạng',
         },
         empty: {
           cuteSubtitle: 'Chiếc phao đang khẽ nhấp nhô, đàn cá nhỏ đang tò mò ngó lên dưới làn nước~',
@@ -4239,7 +4244,7 @@ export default {
           emptyHint: 'Biểu đồ hiệu suất và sản lượng sẽ tự động hiển thị khi bắt đầu câu.',
         },
         donut: {
-          title: 'Tỷ lệ phẩm chất & sao',
+          title: 'Tỷ lệ phẩm chất',
           modeLabel: 'Chế độ biểu đồ tròn',
           modeQuality: 'Phẩm chất',
           modeStar: 'Ước tính sao',

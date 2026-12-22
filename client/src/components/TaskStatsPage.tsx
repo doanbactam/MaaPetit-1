@@ -107,6 +107,7 @@ import {
 } from '@/utils/fishingProfit';
 import { ConfirmDialog } from './ConfirmDialog';
 import { FishingProfitCard } from './FishingProfitCard';
+import { StatsEstimateDisclosure } from './StatsEstimateDisclosure';
 import { HarvestOverviewPanel } from './HarvestOverviewPanel';
 import { HarvestReportPanel } from './HarvestReportPanel';
 import { Segmented } from './ui/Segmented';
@@ -1351,19 +1352,18 @@ export function TaskStatsPage({ onClose }: { onClose: () => void }) {
                     purple={raritySummary.purpleCount}
                     normal={overviewNormalQuality}
                     radiant={totalRadiant}
-                    totalCatches={totalCatches}
-                    starWeights={profitSettings.starWeights}
                   />
                 </div>
 
-                {/* 累计收益估算白卡 */}
-                <FishingProfitCard
-                  title={t('stats.page.profit.title')}
-                  estimate={overviewProfitEstimate}
-                  settings={profitSettings}
-                  onChangeSettings={handleChangeProfitSettings}
-                  emptyHint={t('stats.page.profit.emptyHint')}
-                />
+                <StatsEstimateDisclosure>
+                  <FishingProfitCard
+                    title={t('stats.page.profit.title')}
+                    estimate={overviewProfitEstimate}
+                    settings={profitSettings}
+                    onChangeSettings={handleChangeProfitSettings}
+                    emptyHint={t('stats.page.profit.emptyHint')}
+                  />
+                </StatsEstimateDisclosure>
 
                 {/* 全周期鱼种排行榜白卡（配鱼类游戏素材图标 + 品质星级徽章 + 分布进度条） */}
                 <section className="mp-card mp-fish-card flex flex-col shrink-0">

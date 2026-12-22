@@ -3997,6 +3997,10 @@ export default {
         title: '累計漁獲收益估算',
         emptyHint: '暫無可估價的已識別魚種，開啟魚名識別後將自動估算累計直賣與時魚湯收益。',
       },
+      estimates: {
+        show: '顯示收益估算',
+        hide: '隱藏收益估算',
+      },
       ranking: {
         title: '全週期魚種排行榜',
         searchPlaceholder: '搜尋魚種名稱或拼音',
@@ -4419,6 +4423,7 @@ export default {
           cphTitle: '每小時漁獲',
           cphUnit: '條/時',
           profitTitle: '預計收益',
+          speciesTitle: '識別魚種',
         },
         empty: {
           cuteSubtitle: '浮漂正輕輕晃動，小魚們在湖面下悄悄探頭呢～',
@@ -4442,7 +4447,7 @@ export default {
           emptyHint: '開始釣魚後將自動繪製效率與漁獲曲線。',
         },
         donut: {
-          title: '品質與星級佔比',
+          title: '品質佔比',
           modeLabel: '環形圖維度',
           modeQuality: '品質',
           modeStar: '星級預估',

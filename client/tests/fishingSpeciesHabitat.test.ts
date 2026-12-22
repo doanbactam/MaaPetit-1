@@ -523,6 +523,11 @@ describe('fishing habitat/area interactive UI', () => {
     const profitSection = () =>
       container.elements('section').find((s) => s.textContent.includes(`${day} · 收益估算`))!;
 
+    const editLayout = container.elements('button').find((b) => b.textContent.includes('编辑布局'))!;
+    await React.act(async () => editLayout.click());
+    const profitToggle = container.elements('label').find((el) => el.textContent.includes('收益估算'))!;
+    await React.act(async () => profitToggle.elements('input')[0].click());
+
     // Activate modeFilter = 'inland_lake' (2 pond sessions = 20 fish total)
     const inlandBtn = container.elements('button').find((b) => b.textContent.trim() === '鱼塘钓鱼')!;
     await React.act(async () => inlandBtn.click());

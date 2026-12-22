@@ -4,13 +4,17 @@ import { DndContext, KeyboardSensor, MouseSensor, TouchSensor, closestCenter, us
 import { SortableContext, arrayMove, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import { GripVertical, PanelsTopLeft, RotateCcw } from 'lucide-react';
-import { normalizeLayout, type Layout, type Section } from '../../utils/fishingLayout';
+import { defaultLayout, normalizeLayout, type Layout, type Section } from '../../utils/fishingLayout';
 
 const storageKey = 'mp.fishing.layout.v1';
 
 function loadLayout() {
-  try { return normalizeLayout(JSON.parse(localStorage.getItem(storageKey) ?? 'null')); }
-  catch { return normalizeLayout(); }
+  try {
+    const raw = localStorage.getItem(storageKey);
+    return raw == null ? defaultLayout() : normalizeLayout(JSON.parse(raw));
+  } catch {
+    return defaultLayout();
+  }
 }
 
 function LayoutRow({ id, name, visible, last, onToggle }: {
@@ -54,7 +58,7 @@ export function FishingLayout({ modules }: { modules: Record<Section, ReactNode>
     <>
       <div className="flex flex-wrap items-center justify-end gap-2">
         {editing && (
-          <button type="button" className="mp-btn mp-btn-sm" onClick={() => save(normalizeLayout())}>
+          <button type="button" className="mp-btn mp-btn-sm" onClick={() => save(defaultLayout())}>
             <RotateCcw size={14} />{label('Reset')}
           </button>
         )}

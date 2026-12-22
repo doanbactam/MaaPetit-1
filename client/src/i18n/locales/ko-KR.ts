@@ -4030,6 +4030,10 @@ export default {
         title: '누적 어획 수익 추정',
         emptyHint: '가격을 추정할 수 있는 식별 어종이 아직 없습니다. 물고기 이름 인식을 켜면 누적 직판 및 제철 생선탕 수익을 자동으로 추정합니다.',
       },
+      estimates: {
+        show: '수익 추정 표시',
+        hide: '수익 추정 숨기기',
+      },
       ranking: {
         title: '전체 기간 어종 순위',
         searchPlaceholder: '어종 이름 검색',
@@ -4452,6 +4456,7 @@ export default {
           cphTitle: '시간당 어획',
           cphUnit: '마리/시',
           profitTitle: '예상 수익',
+          speciesTitle: '식별 어종',
         },
         empty: {
           cuteSubtitle: '찌가 살랑살랑 흔들리며 물속 작은 물고기들이 고개를 내밀고 있어요~',
@@ -4475,7 +4480,7 @@ export default {
           emptyHint: '낚시를 시작하면 효율과 어획 그래프가 자동으로 그려집니다.',
         },
         donut: {
-          title: '등급 및 성급 비율',
+          title: '등급 비율',
           modeLabel: '도넛 차트 기준',
           modeQuality: '등급',
           modeStar: '성급 추정',

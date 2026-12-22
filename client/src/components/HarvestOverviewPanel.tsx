@@ -10,6 +10,7 @@ import {
   RadiantBadge,
 } from './FishingReportPanel';
 import { HarvestProfitCard } from './HarvestProfitCard';
+import { StatsEstimateDisclosure } from './StatsEstimateDisclosure';
 import { Segmented } from './ui/Segmented';
 import { raritySortRank, type FishRarity } from '@/utils/fishRarity';
 import {
@@ -299,13 +300,15 @@ export function HarvestOverviewPanel({
         </section>
       ) : (
         <>
-          <HarvestProfitCard
-            kind={kind}
-            title={kt('totalProfitTitle')}
-            estimate={overview.profitEstimate}
-            settings={profitSettings}
-            onChangeSettings={onChangeProfitSettings}
-          />
+          <StatsEstimateDisclosure>
+            <HarvestProfitCard
+              kind={kind}
+              title={kt('totalProfitTitle')}
+              estimate={overview.profitEstimate}
+              settings={profitSettings}
+              onChangeSettings={onChangeProfitSettings}
+            />
+          </StatsEstimateDisclosure>
 
           <section className="mp-card flex flex-col shrink-0">
             <div className="mp-card-head flex-wrap">

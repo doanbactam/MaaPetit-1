@@ -3,23 +3,17 @@ import clsx from 'clsx';
 import { Sparkles, Star } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { uiLanguage } from '@/i18n';
-import { Segmented } from '../ui/Segmented';
 import {
   buildDonutArcs,
   buildQualityDonutSegments,
-  buildStarEstimateDonutSegments,
   type DonutSegment,
-  type FishingDonutMode,
 } from '@/utils/fishingDashboard';
-import { normalizeStarWeights, type StarWeights } from '@/utils/fishingProfit';
 
 export interface FishingQualityDonutCardProps {
   gold: number;
   purple: number;
   normal: number;
   radiant: number;
-  totalCatches: number;
-  starWeights: StarWeights;
   className?: string;
 }
 
@@ -32,8 +26,6 @@ export function FishingQualityDonutCard({
   purple,
   normal,
   radiant,
-  totalCatches,
-  starWeights,
   className,
 }: FishingQualityDonutCardProps) {
   const { t, i18n } = useTranslation();
@@ -41,15 +33,12 @@ export function FishingQualityDonutCard({
   const num = (val: number) => val.toLocaleString(lang);
   const T = (key: string, vars?: Record<string, unknown>) => t(`stats.fishing.dashboard.donut.${key}`, vars);
 
-  const [mode, setMode] = useState<FishingDonutMode>('quality');
   const [hoveredId, setHoveredId] = useState<string | null>(null);
 
-  const segments = useMemo<DonutSegment[]>(() => {
-    if (mode === 'quality') {
-      return buildQualityDonutSegments(gold, purple, normal);
-    }
-    return buildStarEstimateDonutSegments(totalCatches, starWeights);
-  }, [gold, mode, normal, purple, starWeights, totalCatches]);
+  const segments = useMemo<DonutSegment[]>(
+    () => buildQualityDonutSegments(gold, purple, normal),
+    [gold, normal, purple],
+  );
 
   const segmentTotal = useMemo(
     () => segments.reduce((sum, seg) => sum + seg.count, 0),
@@ -59,15 +48,12 @@ export function FishingQualityDonutCard({
   const labelForSegment = (id: string): string => {
     if (id === 'gold') return T('qualityGold');
     if (id === 'purple') return T('qualityPurple');
-    if (id === 'normal') return T('qualityNormal');
-    if (id === 'star3') return T('star3');
-    if (id === 'star2') return T('star2');
-    return T('star1');
+    return T('qualityNormal');
   };
 
   const starCountForSegment = (id: string): number => {
-    if (id === 'gold' || id === 'star3') return 3;
-    if (id === 'purple' || id === 'star2') return 2;
+    if (id === 'gold') return 3;
+    if (id === 'purple') return 2;
     return 1;
   };
 
@@ -77,11 +63,6 @@ export function FishingQualityDonutCard({
     () => buildDonutArcs(segments, CIRCUMFERENCE),
     [segments],
   );
-
-  const normalizedWeights = normalizeStarWeights(starWeights);
-  const w1 = Math.round(normalizedWeights.p1 * 100);
-  const w2 = Math.round(normalizedWeights.p2 * 100);
-  const w3 = Math.max(0, 100 - w1 - w2);
 
   return (
     <section className={clsx('mp-card mp-fish-card flex flex-col shrink-0', className)}>
@@ -95,20 +76,6 @@ export function FishingQualityDonutCard({
             </span>
           )}
         </div>
-        <Segmented
-          semantic="toggle"
-          ariaLabel={T('modeLabel')}
-          value={mode}
-          onChange={(value) => {
-            setMode(value);
-            setHoveredId(null);
-          }}
-          className="shrink-0"
-          options={[
-            { value: 'quality', label: T('modeQuality') },
-            { value: 'star', label: T('modeStar') },
-          ]}
-        />
       </div>
 
       <div className="p-4 flex-1 flex flex-col justify-between gap-4">
@@ -170,7 +137,7 @@ export function FishingQualityDonutCard({
               ) : (
                 <>
                   <span className="text-caption font-medium text-text-muted">
-                    {mode === 'quality' ? T('centerQuality') : T('centerStar')}
+                    {T('centerQuality')}
                   </span>
                   <span className="text-2xl font-bold leading-7 tabular-nums text-text-primary">
                     {num(segmentTotal)}
@@ -239,18 +206,13 @@ export function FishingQualityDonutCard({
           </div>
         </div>
 
-        {/* Footer note explaining star-weight estimation or rare share */}
         <div className="pt-2.5 border-t border-border flex flex-wrap items-center justify-between gap-2 text-caption text-text-muted tabular-nums">
-          {mode === 'star' ? (
-            <span>{T('starFootnote', { p1: w1, p2: w2, p3: w3 })}</span>
-          ) : (
-            <span>
-              {T('rareSummary', {
-                rare: num(gold + purple),
-                pct: segmentTotal > 0 ? Math.round(((gold + purple) / segmentTotal) * 1000) / 10 : 0,
-              })}
-            </span>
-          )}
+          <span>
+            {T('rareSummary', {
+              rare: num(gold + purple),
+              pct: segmentTotal > 0 ? Math.round(((gold + purple) / segmentTotal) * 1000) / 10 : 0,
+            })}
+          </span>
           <span className="text-text-muted/80">{T('hoverHint')}</span>
         </div>
       </div>

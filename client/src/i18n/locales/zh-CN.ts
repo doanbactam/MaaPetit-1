@@ -4010,6 +4010,10 @@ export default {
         title: '累计渔获收益估算',
         emptyHint: '暂无可估价的已识别鱼种，开启鱼名识别后将自动估算累计直卖与时鱼汤收益。',
       },
+      estimates: {
+        show: '显示收益估算',
+        hide: '隐藏收益估算',
+      },
       ranking: {
         title: '全周期鱼种排行榜',
         searchPlaceholder: '搜索鱼种名称或拼音',
@@ -4432,6 +4436,7 @@ export default {
           cphTitle: '每小时渔获',
           cphUnit: '条/时',
           profitTitle: '预计收益',
+          speciesTitle: '识别鱼种',
         },
         empty: {
           cuteSubtitle: '浮漂正轻轻晃动，小鱼们在湖面下悄悄探头呢～',
@@ -4455,7 +4460,7 @@ export default {
           emptyHint: '开始钓鱼后将自动绘制效率与渔获曲线。',
         },
         donut: {
-          title: '品质与星级占比',
+          title: '品质占比',
           modeLabel: '环形图维度',
           modeQuality: '品质',
           modeStar: '星级预估',

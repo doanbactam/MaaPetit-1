@@ -11,6 +11,7 @@ import {
 } from './FishingReportPanel';
 import { HarvestCalendarCard } from './HarvestCalendarCard';
 import { HarvestProfitCard } from './HarvestProfitCard';
+import { StatsEstimateDisclosure } from './StatsEstimateDisclosure';
 import { HarvestSessionList } from './HarvestSessionList';
 import { BeachcombingSummary } from './BeachcombingSummary';
 import { Segmented } from './ui/Segmented';
@@ -331,8 +332,8 @@ export function HarvestReportPanel({
       {kind === 'shore' && (
         <BeachcombingSummary sessions={sessions} now={Date.now()} day={selectedDay} />
       )}
-      {/* 4 张当日核心 KPI 卡 */}
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      {/* 3 张当日核心 KPI 卡 */}
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">
         <div className="mp-card p-3 sm:p-4 flex flex-col gap-1.5">
           <span className="text-xs font-medium text-text-muted">{kt('dayHarvest')}</span>
           <div className="text-xl sm:text-2xl font-bold leading-7 tabular-nums text-text-primary flex items-baseline gap-1">
@@ -387,20 +388,6 @@ export function HarvestReportPanel({
           </div>
         </div>
 
-        <div className="mp-card p-3 sm:p-4 flex flex-col gap-1.5">
-          <span className="text-xs font-medium text-text-muted">{t('stats.harvest.report.profitTitle')}</span>
-          <div className="text-xl sm:text-2xl font-bold leading-7 tabular-nums text-text-primary flex items-baseline gap-1">
-            <span>{dayProfit.pricedCount > 0 ? `≈ ${formatDough(dayProfit.directWeighted)}` : '—'}</span>
-            {dayProfit.pricedCount > 0 && (
-              <span className="text-reading font-medium text-text-secondary">{t('stats.harvest.common.coins')}</span>
-            )}
-          </div>
-          <div className="text-xs text-text-muted tabular-nums">
-            {dayProfit.pricedCount > 0
-              ? `1★ ${formatDough(dayProfit.directMin)} ~ 3★ ${formatDough(dayProfit.directMax)}`
-              : t('stats.harvest.report.noPriced')}
-          </div>
-        </div>
       </div>
 
       {/* 主体：左侧月历热力图 + 右侧当日详情 */}
@@ -525,26 +512,27 @@ export function HarvestReportPanel({
             )}
           </section>
 
-          {/* 收益估算卡 */}
-          <HarvestProfitCard
-            kind={kind}
-            title={profitScope === 'day' ? kt('dayProfitTitle') : kt('monthProfitTitle')}
-            headerAside={
-              <Segmented
-                semantic="toggle"
-                ariaLabel={t('stats.harvest.report.scopeLabel')}
-                value={profitScope}
-                onChange={setProfitScope}
-                options={[
-                  { value: 'day', label: t('stats.harvest.report.scopeDay') },
-                  { value: 'month', label: t('stats.harvest.report.scopeMonth') },
-                ] as const}
-              />
-            }
-            estimate={profitScope === 'day' ? dayProfit : monthProfit}
-            settings={profitSettings}
-            onChangeSettings={onChangeProfitSettings}
-          />
+          <StatsEstimateDisclosure>
+            <HarvestProfitCard
+              kind={kind}
+              title={profitScope === 'day' ? kt('dayProfitTitle') : kt('monthProfitTitle')}
+              headerAside={
+                <Segmented
+                  semantic="toggle"
+                  ariaLabel={t('stats.harvest.report.scopeLabel')}
+                  value={profitScope}
+                  onChange={setProfitScope}
+                  options={[
+                    { value: 'day', label: t('stats.harvest.report.scopeDay') },
+                    { value: 'month', label: t('stats.harvest.report.scopeMonth') },
+                  ] as const}
+                />
+              }
+              estimate={profitScope === 'day' ? dayProfit : monthProfit}
+              settings={profitSettings}
+              onChangeSettings={onChangeProfitSettings}
+            />
+          </StatsEstimateDisclosure>
 
           {/* 当日场次明细 */}
           <HarvestSessionList

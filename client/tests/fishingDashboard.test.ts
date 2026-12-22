@@ -519,12 +519,11 @@ describe('fishing dashboard interactive components', () => {
         purple: 9,
         normal: 18,
         radiant: 2,
-        totalCatches: 30,
-        starWeights: DEFAULT_FISHING_PROFIT_SETTINGS.starWeights,
       }),
     );
     expect(donutHtml).not.toMatch(CJK);
-    expect(donutHtml).toContain('Quality &amp; star mix');
+    expect(donutHtml).toContain('Quality mix');
+    expect(donutHtml).not.toContain('Est. stars');
     // 扇区使用 butt 圆头与按最小可见占比排布的弧，小扇区不会再被相邻扇区盖住。
     // 只检查环形图的 circle：lucide 图标本身仍带 stroke-linecap="round"。
     expect(donutHtml).toMatch(/<circle[^>]*stroke-linecap="butt"/);
@@ -536,8 +535,6 @@ describe('fishing dashboard interactive components', () => {
         purple: 2854,
         normal: 15355,
         radiant: 0,
-        totalCatches: 18410,
-        starWeights: DEFAULT_FISHING_PROFIT_SETTINGS.starWeights,
       }),
     );
     const arcs = [...tinyDonutHtml.matchAll(/<circle[^>]*stroke-dasharray="([\d.]+) [\d.]+"[^>]*>/g)];
@@ -591,7 +588,7 @@ describe('fishing dashboard interactive components', () => {
     );
 
     // Switch through scope tabs (Session / Today / 7 Days / All-time) and Hourly chart
-    for (const label of ['Session', 'Today', '7 Days', 'All-time', 'Hourly', 'Line', 'Est. stars']) {
+    for (const label of ['Session', 'Today', '7 Days', 'All-time', 'Hourly', 'Line']) {
       const btn = container.elements('button').find((b) => b.textContent.trim().startsWith(label));
       expect(btn, `Missing button starting with "${label}"`).toBeDefined();
       await React.act(async () => btn!.click());

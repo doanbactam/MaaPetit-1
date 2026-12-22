@@ -672,10 +672,27 @@ describe('TaskStatsPage localization', () => {
     for (const text of [
       '累计渔获', '金色 0', '紫色 20', '焕彩 3', '金边 12（1%）', '新图鉴 2', '平均 617 条/时 · 单轮最佳 80 条/时',
       '已记录', '收竿率 82%', '全周期鱼种排行榜', '搜索鱼种名称或拼音', KNOWN_FISH, '各钓鱼模式统计对比',
-      '首次记录：', '5 次', '钓获 800 条', '累计渔获收益估算',
+      '首次记录：', '5 次', '钓获 800 条', '显示收益估算',
     ]) {
       expect(copy).toContain(text);
     }
+    expect(copy).not.toContain('累计渔获收益估算');
+    await React.act(async () => buttonByText(dom, '显示收益估算')!.click());
+    expect(allCopy(dom)).toContain('累计渔获收益估算');
+  });
+
+  it('hides daily fishing profit and comparison until the layout editor shows them', async () => {
+    const dom = await renderPage('zh-CN');
+    const daily = allCopy(dom);
+    expect(daily).toContain('识别鱼种');
+    expect(daily).not.toContain('预计收益');
+    expect(daily).not.toContain('收益估算');
+    expect(daily).not.toContain('场次与版本对比');
+    await React.act(async () => buttonByText(dom, '编辑布局')!.click());
+    const profitToggle = dom.document.body.elements('label').find((el) => el.textContent.includes('收益估算'));
+    expect(profitToggle).toBeDefined();
+    await React.act(async () => profitToggle!.elements('input')[0].click());
+    expect(allCopy(dom)).toContain('收益估算');
   });
 
   it('trusts store multiAccountStats over a stale backend snapshot after toggling off -> on', async () => {

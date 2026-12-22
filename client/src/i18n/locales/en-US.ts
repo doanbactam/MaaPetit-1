@@ -4075,6 +4075,10 @@ export default {
         title: 'Estimated total catch earnings',
         emptyHint: 'No identified species with known prices yet. Enable fish name recognition to estimate total direct-sale and seasonal fish soup earnings automatically.',
       },
+      estimates: {
+        show: 'Show earnings estimates',
+        hide: 'Hide earnings estimates',
+      },
       ranking: {
         title: 'All-time species ranking',
         searchPlaceholder: 'Search species name',
@@ -4497,6 +4501,7 @@ export default {
           cphTitle: 'Catches / hr',
           cphUnit: '/hr',
           profitTitle: 'Est. value',
+          speciesTitle: 'Species',
         },
         empty: {
           cuteSubtitle: 'The bobber is gently swaying while curious fish peek below the ripples~',
@@ -4520,7 +4525,7 @@ export default {
           emptyHint: 'Efficiency and catch curves appear automatically once fishing starts.',
         },
         donut: {
-          title: 'Quality & star mix',
+          title: 'Quality mix',
           modeLabel: 'Donut dimension',
           modeQuality: 'Quality',
           modeStar: 'Est. stars',

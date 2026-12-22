@@ -23,7 +23,6 @@ import {
   ChevronLeft,
   ChevronRight,
   Clock3,
-  Coins,
   Download,
   Filter,
   Fish,
@@ -749,14 +748,7 @@ export function FishingReportPanel({
     [scopeSnapshot.hourly],
   );
 
-  const bestScopeProfit = Math.max(
-    scopeSnapshot.profit.directWeighted,
-    scopeSnapshot.profit.soupStrategyWeighted,
-  );
-  const bestScopeProfitPerHour = Math.max(
-    scopeSnapshot.profit.directCoinsPerHour,
-    scopeSnapshot.profit.soupCoinsPerHour,
-  );
+  const scopeSpeciesCount = scopeSnapshot.ranking.length;
   const scopeCatchesTitle =
     fishFilter !== 'all'
       ? timeScope === 'month'
@@ -1144,21 +1136,19 @@ export function FishingReportPanel({
           </div>
         </div>
 
-        {/* 4. 预计收益 + 高频鱼种预览 */}
+        {/* 4. 识别鱼种数 + 高频鱼种预览 */}
         <div className="mp-card mp-fish-card mp-fish-kpi p-3.5 sm:p-4 flex flex-col justify-between gap-2">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-xs font-semibold text-text-secondary truncate">{TDash('kpi.profitTitle')}</span>
+            <span className="text-xs font-semibold text-text-secondary truncate">{TDash('kpi.speciesTitle')}</span>
             <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-xl mp-accent-tint">
-              <Coins className="h-3.5 w-3.5" aria-hidden="true" />
+              <Fish className="h-3.5 w-3.5" aria-hidden="true" />
             </span>
           </div>
           <div className="text-2xl font-bold leading-7 tabular-nums text-text-primary flex items-baseline gap-1.5">
-            <span>{scopeSnapshot.profit.pricedCount > 0 ? formatDough(bestScopeProfit) : '—'}</span>
-            {scopeSnapshot.profit.pricedCount > 0 && (
-              <span className="text-reading font-medium text-text-secondary">
-                {t('stats.fishing.profitCard.coins')}
-              </span>
-            )}
+            <span>{num(scopeSpeciesCount)}</span>
+            <span className="text-reading font-medium text-text-secondary">
+              {t('stats.harvest.common.speciesUnit')}
+            </span>
           </div>
           <div className="flex items-center justify-between gap-2 text-xs text-text-muted tabular-nums min-w-0">
             {scopeSnapshot.topSpecies ? (
@@ -1176,11 +1166,6 @@ export function FishingReportPanel({
               </span>
             ) : (
               <span>{T('cards.noSpecies')}</span>
-            )}
-            {bestScopeProfitPerHour > 0 && (
-              <span className="shrink-0 font-semibold text-accent">
-                {t('stats.fishing.profitCard.perHour', { n: formatDough(bestScopeProfitPerHour) })}
-              </span>
             )}
           </div>
         </div>
@@ -1417,8 +1402,6 @@ export function FishingReportPanel({
               purple={scopeSnapshot.purpleQuality}
               normal={scopeSnapshot.normalQuality}
               radiant={scopeSnapshot.radiant}
-              totalCatches={scopeSnapshot.catches}
-              starWeights={profitSettings.starWeights}
             />
           </div>
           ),
@@ -1745,16 +1728,6 @@ export function FishingReportPanel({
                       const showSessionUnidentified =
                         detailAllowsUnidentified && (session.unidentified_catches ?? 0) > 0;
                       const cph = calcCatchesPerHour(session.catches, session.duration_secs);
-                      const sessionProfit = estimateFishingProfit(
-                        {
-                          fish: session.fish,
-                          fishRarity: sessionRarityMap,
-                          radiantFish: session.radiant_fish,
-                          unidentifiedCatches: session.unidentified_catches,
-                          durationSecs: session.duration_secs,
-                        },
-                        profitSettings,
-                      );
                       const sessionEndTime =
                         session.ended_at ||
                         (session.status !== 'running' ? session.updated_at : null);
@@ -1827,23 +1800,6 @@ export function FishingReportPanel({
                           <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-text-secondary">
                             <span>{T('sessions.elapsed', { duration: formatDuration(session.duration_secs) })}</span>
                             {cph > 0 && <span className="font-medium text-accent">{T('sessions.rate', { n: cph })}</span>}
-                            {sessionProfit.pricedCount > 0 && (
-                              <span
-                                className="font-semibold text-text-primary"
-                                data-mp-tooltip={T('sessions.profitTitle', {
-                                  direct: formatDough(sessionProfit.directWeighted),
-                                  min: formatDough(sessionProfit.directMin),
-                                  max: formatDough(sessionProfit.directMax),
-                                  soup: formatDough(sessionProfit.soupStrategyWeighted),
-                                  pots: sessionProfit.soupPotCount,
-                                })}
-                              >
-                                {T('sessions.profitEstimate', { n: formatDough(sessionProfit.directWeighted) })}
-                                {sessionProfit.soupNetGainWeighted > 0
-                                  ? T('sessions.profitSoup', { n: formatDough(sessionProfit.soupStrategyWeighted) })
-                                  : ''}
-                              </span>
-                            )}
                             {sessionGoldQuality > 0 && (
                               <span className="font-semibold mp-rarity-gold">
                                 {T('counts.gold', { n: sessionGoldQuality })}
