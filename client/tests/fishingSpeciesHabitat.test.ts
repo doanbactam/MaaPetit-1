@@ -407,8 +407,8 @@ describe('fishing habitat/area interactive UI', () => {
       expect.stringContaining('鳇鱼'),
       expect.stringContaining('红纹刺鳅'),
     ]);
-    expect(dayChips[0].textContent).toContain('20%');
-    expect(dayChips[1].textContent).toContain('80%');
+    expect(dayChips[0].textContent).toContain('×2');
+    expect(dayChips[1].textContent).toContain('×8');
 
     // Session stream should keep only the pond session (1 session) and hide the sea-only session
     expect(container.textContent).toContain('1 场');
@@ -417,8 +417,8 @@ describe('fishing habitat/area interactive UI', () => {
       .filter((b) => b.className.includes('mp-fish-chip') && b.className.includes('h-7'));
     expect(sessionChips).toHaveLength(2);
     expect(sessionChips.some((c) => c.textContent.includes('金翅雀鲷'))).toBe(false);
-    expect(sessionChips.some((c) => c.textContent.includes('鳇鱼') && c.textContent.includes('20%'))).toBe(true);
-    expect(sessionChips.some((c) => c.textContent.includes('红纹刺鳅') && c.textContent.includes('80%'))).toBe(true);
+    expect(sessionChips.some((c) => c.textContent.includes('鳇鱼') && c.textContent.includes('×2'))).toBe(true);
+    expect(sessionChips.some((c) => c.textContent.includes('红纹刺鳅') && c.textContent.includes('×8'))).toBe(true);
   });
 
   it('keeps selected-day profit estimate unchanged when toggling detail habitat filter under an active modeFilter', async () => {

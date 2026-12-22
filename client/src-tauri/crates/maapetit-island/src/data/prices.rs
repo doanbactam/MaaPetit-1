@@ -1,4 +1,4 @@
-use super::{n, s, tr};
+use super::s;
 use serde_json::{json, Value};
 
 struct Row {
@@ -7,10 +7,6 @@ struct Row {
     rank: u8,
     count: u64,
     radiant: u64,
-    cook: u64,
-    unit: f64,
-    max_price: Option<f64>,
-    total: Option<f64>,
 }
 
 pub(super) struct SpeciesProjection {
@@ -71,60 +67,26 @@ pub(super) fn lookup_shore<'a>(c: &'a Value, name: &str) -> &'a Value {
         .collect();
     &c["shorePrices"][&normalized]
 }
-pub(super) fn history(doc: &Value, c: &Value) -> f64 {
-    items_in(doc, "fish")
-        .map(|(name, q)| {
-            (n(lookup(c, name), "book") * 0.8 * q.as_f64().unwrap_or_default()).round()
-        })
-        .sum()
-}
-pub(super) fn history_shore(doc: &Value, c: &Value) -> f64 {
-    items_in(doc, "species")
-        .map(|(name, q)| {
-            let item = lookup_shore(c, name);
-            let unit: f64 = (0..3)
-                .map(|i: usize| {
-                    item["prices"][i].as_f64().unwrap_or_default()
-                        * c["weights"][i].as_f64().unwrap_or_default()
-                })
-                .sum();
-            let base = if unit > 0. {
-                unit
-            } else {
-                n(item, "book")
-            };
-            (base * q.as_f64().unwrap_or_default()).round()
-        })
-        .sum()
-}
 #[cfg(test)]
 pub(super) fn estimate(doc: &Value, day: &Value, c: &Value) -> (String, Vec<String>) {
     let proj = estimate_fish_panel(doc, day, c);
     (proj.income, proj.rows)
 }
 
-fn split_entries(rows: &[Row], c: &Value, lang: &str) -> (Vec<Value>, [u64; 4]) {
+fn split_entries(rows: &[Row]) -> (Vec<Value>, [u64; 4]) {
     let mut radiant_entries = vec![];
     let mut regular_entries = vec![];
     let mut counts = [0u64; 4]; // [radiant, gold, purple, normal]
-    let sell_radiant = c["sellRadiant"] == true;
     for r in rows {
         let regular = r.count.saturating_sub(r.radiant);
         if r.radiant > 0 {
             counts[0] += r.radiant;
-            let rev = if sell_radiant {
-                r.max_price
-                    .map(|p| format!("≈{}", number((r.radiant as f64 * p).round() as u64, lang)))
-                    .unwrap_or_else(|| "—".into())
-            } else {
-                "—".into()
-            };
             radiant_entries.push(json!({
                 "name": r.name,
                 "rarity": r.rarity,
                 "radiant": true,
                 "count": r.radiant,
-                "revenue": rev,
+                "revenue": "",
             }));
         }
         if regular > 0 {
@@ -133,22 +95,12 @@ fn split_entries(rows: &[Row], c: &Value, lang: &str) -> (Vec<Value>, [u64; 4]) 
                 "purple" => counts[2] += regular,
                 _ => counts[3] += regular,
             }
-            let regular_total = r.total.map(|tot| {
-                if r.radiant > 0 && sell_radiant {
-                    (tot - r.radiant as f64 * r.max_price.unwrap_or_default()).max(0.)
-                } else {
-                    tot
-                }
-            });
-            let rev = regular_total
-                .map(|v| format!("≈{}", number(v.round() as u64, lang)))
-                .unwrap_or_else(|| "—".into());
             regular_entries.push(json!({
                 "name": r.name,
                 "rarity": r.rarity,
                 "radiant": false,
                 "count": regular,
-                "revenue": rev,
+                "revenue": "",
             }));
         }
     }
@@ -157,10 +109,20 @@ fn split_entries(rows: &[Row], c: &Value, lang: &str) -> (Vec<Value>, [u64; 4]) 
     (radiant_entries, counts)
 }
 
+fn species_income(kinds: usize, c: &Value) -> String {
+    let unit = c["words"]["speciesUnit"].as_str().unwrap_or("种");
+    format!("{}{}", number(kinds as u64, s(c, "lang")), unit)
+}
+
+fn legacy_rows(rows: Vec<Row>) -> Vec<String> {
+    rows.into_iter()
+        .take(512)
+        .map(|r| format!("{}   ·   × {}", r.name, r.count))
+        .collect()
+}
+
 pub(super) fn estimate_fish_panel(doc: &Value, day: &Value, c: &Value) -> SpeciesProjection {
     let mut rows = vec![];
-    let mut priced = false;
-    let lang = s(c, "lang");
     for (name, q) in items_in(doc, "fish") {
         let item = lookup(c, name);
         let qty = q.as_u64().unwrap_or_default();
@@ -175,88 +137,25 @@ pub(super) fn estimate_fish_panel(doc: &Value, day: &Value, c: &Value) -> Specie
             _ => ("normal", 2),
         };
         let radiant = qty.min(doc["radiant_fish"][name].as_u64().unwrap_or_default());
-        let regular = qty - radiant;
-        let sell = if c["sellRadiant"] == true { radiant } else { 0 };
-        let unit = (0..3)
-            .map(|i: usize| {
-                item["prices"][i].as_f64().unwrap_or_default()
-                    * c["weights"][i].as_f64().unwrap_or_default()
-            })
-            .sum::<f64>();
-        let max_price = item["prices"][2].as_f64();
-        let total = max_price.and_then(|max| {
-            if regular + sell == 0 {
-                return None;
-            }
-            priced = true;
-            Some(regular as f64 * unit + sell as f64 * max)
-        });
-        let cook = if item["soup"] == true && (rank == 2 || c["all"] == true) {
-            regular
-        } else {
-            0
-        };
         rows.push(Row {
             name: item["name"].as_str().unwrap_or(name).to_owned(),
             rarity,
             rank,
             count: qty,
             radiant,
-            cook,
-            unit,
-            max_price,
-            total,
         });
-    }
-    if rows.iter().map(|r| r.cook as u128).sum::<u128>() % 2 == 1 {
-        if let Some(low) = rows
-            .iter_mut()
-            .filter(|r| r.cook > 0)
-            .min_by(|a, b| a.unit.total_cmp(&b.unit))
-        {
-            low.cook -= 1;
-        }
-    }
-    let mut sum = 0.;
-    for row in &mut rows {
-        if let Some(v) = &mut row.total {
-            *v += row.cook as f64 * row.unit * (n(c, "multiplier").clamp(1., 5.) - 1.);
-            sum += *v;
-        }
     }
     rows.sort_by(|a, b| {
         a.rank
             .cmp(&b.rank)
             .then(b.count.cmp(&a.count))
-            .then_with(|| {
-                b.total
-                    .partial_cmp(&a.total)
-                    .unwrap_or(std::cmp::Ordering::Equal)
-            })
+            .then_with(|| a.name.cmp(&b.name))
     });
     let kinds = rows.len();
-    let (entries, counts) = split_entries(&rows, c, lang);
-    let legacy_rows = rows
-        .into_iter()
-        .take(512)
-        .map(|r| {
-            format!(
-                "{}   ·   × {}{}",
-                r.name,
-                r.count,
-                r.total
-                    .map(|v| format!("   ·   ≈{}", number(v.round() as u64, lang)))
-                    .unwrap_or_default()
-            )
-        })
-        .collect();
+    let (entries, counts) = split_entries(&rows);
     SpeciesProjection {
-        income: if priced {
-            format!("≈{}", number(sum.round() as u64, lang))
-        } else {
-            tr(c, "unpriced").to_owned()
-        },
-        rows: legacy_rows,
+        income: species_income(kinds, c),
+        rows: legacy_rows(rows),
         entries,
         counts,
         kinds,
@@ -265,9 +164,6 @@ pub(super) fn estimate_fish_panel(doc: &Value, day: &Value, c: &Value) -> Specie
 
 pub(super) fn estimate_shore_panel(doc: &Value, day: &Value, c: &Value) -> SpeciesProjection {
     let mut rows = vec![];
-    let mut priced = false;
-    let mut sum = 0.;
-    let lang = s(c, "lang");
     for (name, q) in items_in(doc, "species") {
         let item = lookup_shore(c, name);
         let qty = q.as_u64().unwrap_or_default();
@@ -282,28 +178,6 @@ pub(super) fn estimate_shore_panel(doc: &Value, day: &Value, c: &Value) -> Speci
             _ => ("normal", 2),
         };
         let radiant = qty.min(doc["radiant_species"][name].as_u64().unwrap_or_default());
-        let regular = qty - radiant;
-        let sell = if c["sellRadiant"] == true { radiant } else { 0 };
-        let raw_unit = (0..3)
-            .map(|i: usize| {
-                item["prices"][i].as_f64().unwrap_or_default()
-                    * c["weights"][i].as_f64().unwrap_or_default()
-            })
-            .sum::<f64>();
-        let book = n(item, "book");
-        let unit = if raw_unit > 0. { raw_unit } else { book };
-        let max_price = item["prices"][2]
-            .as_f64()
-            .or_else(|| (book > 0.).then_some(book));
-        let total = max_price.and_then(|max| {
-            if regular + sell == 0 {
-                return None;
-            }
-            priced = true;
-            let value = regular as f64 * unit + sell as f64 * max;
-            sum += value;
-            Some(value)
-        });
         let display = item["name"]
             .as_str()
             .or(c["names"][name].as_str())
@@ -315,45 +189,19 @@ pub(super) fn estimate_shore_panel(doc: &Value, day: &Value, c: &Value) -> Speci
             rank,
             count: qty,
             radiant,
-            cook: 0,
-            unit,
-            max_price,
-            total,
         });
     }
     rows.sort_by(|a, b| {
         a.rank
             .cmp(&b.rank)
             .then(b.count.cmp(&a.count))
-            .then_with(|| {
-                b.total
-                    .partial_cmp(&a.total)
-                    .unwrap_or(std::cmp::Ordering::Equal)
-            })
+            .then_with(|| a.name.cmp(&b.name))
     });
     let kinds = rows.len();
-    let (entries, counts) = split_entries(&rows, c, lang);
-    let legacy_rows = rows
-        .into_iter()
-        .take(512)
-        .map(|r| {
-            format!(
-                "{}   ·   × {}{}",
-                r.name,
-                r.count,
-                r.total
-                    .map(|v| format!("   ·   ≈{}", number(v.round() as u64, lang)))
-                    .unwrap_or_default()
-            )
-        })
-        .collect();
+    let (entries, counts) = split_entries(&rows);
     SpeciesProjection {
-        income: if priced {
-            format!("≈{}", number(sum.round() as u64, lang))
-        } else {
-            tr(c, "unpriced").to_owned()
-        },
-        rows: legacy_rows,
+        income: species_income(kinds, c),
+        rows: legacy_rows(rows),
         entries,
         counts,
         kinds,

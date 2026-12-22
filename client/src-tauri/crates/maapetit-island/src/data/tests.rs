@@ -23,7 +23,7 @@ fn isolates_accounts_sessions_and_hourly_data() {
     let sel = Selection::default();
     let frame = view(sel, "run3");
     let c: Capsule = serde_json::from_value(frame.clone()).unwrap();
-    assert_eq!(c.values, ["10条", "120.0/时", "120.0/时", "—"]);
+    assert_eq!(c.values, ["10条", "120.0/时", "120.0/时", "0种"]);
     assert_eq!(frame["trend"][0][3], 10.0);
     assert_eq!(frame["trend"][0][4], 3.0);
     assert_eq!(view(sel, "different")["values"][0], "0条");
@@ -70,12 +70,13 @@ fn strategy_chooses_observed_pairs_only() {
     }
 }
 #[test]
-fn weighted_soup_leaves_cheapest_and_excludes_radiant() {
-    let mut c = json!({"weights":[1,0,0],"multiplier":2,"prices":{"a":{"soup":true,"prices":[1,2,3]},"b":{"soup":true,"prices":[10,20,30]}}});
+fn species_rows_show_recorded_counts_without_coin_estimates() {
+    let c = json!({"lang":"zh-CN","words":{"speciesUnit":"种"},"prices":{"a":{"name":"草鱼","rarity":"normal"},"b":{"name":"鳇鱼","rarity":"gold"}}});
     let doc = json!({"fish":{"a":1,"b":3},"radiant_fish":{"b":1}});
-    assert_eq!(prices::estimate(&doc, &Value::Null, &c).0, "≈41");
-    c["sellRadiant"] = json!(true);
-    assert_eq!(prices::estimate(&doc, &Value::Null, &c).0, "≈71");
+    let (kinds, rows) = prices::estimate(&doc, &Value::Null, &c);
+    assert_eq!(kinds, "2种");
+    assert_eq!(rows, ["鳇鱼   ·   × 3", "草鱼   ·   × 1"]);
+    assert!(!rows.iter().any(|row| row.contains('≈')));
 }
 #[test]
 fn phase_overrides_stale_nested_state() {

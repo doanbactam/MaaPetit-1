@@ -51,7 +51,6 @@ import { aggregateHourlyFromDays, buildHourlySeries } from '@/utils/fishingDashb
 import { FishAvatar } from './fishing/FishAvatar';
 import { FishingEmptyIllustration, RarityStarPill } from './fishing/FishingCuteDecor';
 import { FishingLocationFilterBar } from './fishing/FishingLocationFilterBar';
-import { FishingQualityDonutCard } from './fishing/FishingQualityDonutCard';
 import { FishingTrendChart } from './fishing/FishingTrendChartCard';
 import {
   countUnclassifiedSpecies,
@@ -700,11 +699,6 @@ export function TaskStatsPage({ onClose }: { onClose: () => void }) {
 
   const overviewShareDenominator = waterRaritySummary.totalCatches;
 
-  const overviewNormalQuality = Math.max(
-    0,
-    totalCatches - raritySummary.goldCount - raritySummary.purpleCount,
-  );
-
   const overviewHourlyPoints = useMemo(
     () => buildHourlySeries(aggregateHourlyFromDays(data?.stats?.days)),
     [data?.stats?.days],
@@ -1322,9 +1316,9 @@ export function TaskStatsPage({ onClose }: { onClose: () => void }) {
               </section>
             ) : (
               <>
-                {/* 历史可视化图表行：全周期时段效率图 + 品质与星级占比环形图 */}
-                <div className="grid grid-cols-1 gap-4 xl:grid-cols-12 shrink-0">
-                  <section className="mp-card mp-fish-card xl:col-span-7 flex flex-col min-w-0">
+                {/* 历史可视化图表行：全周期时段效率图 */}
+                <div className="grid grid-cols-1 gap-4 shrink-0">
+                  <section className="mp-card mp-fish-card flex flex-col min-w-0">
                     <div className="mp-card-head flex-wrap">
                       <div className="flex items-center gap-2 min-w-0">
                         <h2 className="mp-card-title truncate">
@@ -1345,14 +1339,6 @@ export function TaskStatsPage({ onClose }: { onClose: () => void }) {
                       onHourlyMetricChange={setOverviewHourlyMetric}
                     />
                   </section>
-
-                  <FishingQualityDonutCard
-                    className="xl:col-span-5"
-                    gold={raritySummary.goldCount}
-                    purple={raritySummary.purpleCount}
-                    normal={overviewNormalQuality}
-                    radiant={totalRadiant}
-                  />
                 </div>
 
                 <StatsEstimateDisclosure>

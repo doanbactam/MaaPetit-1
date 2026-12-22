@@ -168,12 +168,12 @@ export function FishingComparisonCard({
       case 'catchRatePct':
       case 'failRatePct':
         return `${formatChartDecimal(value)}%`;
-      case 'revenuePerHour':
-        return value > 0 ? `≈${num(value)}` : '—';
       case 'catches':
         return TC('catchesShort', { n: num(value) });
       case 'durationMins':
         return formatDuration(Math.round(value * 60));
+      default:
+        return '—';
     }
   };
 
@@ -505,17 +505,6 @@ export function FishingComparisonCard({
                           <span>{formatChartDecimal(row.failRatePct)}%</span>
                           {row.deltaFailRatePtsVsPrev !== null && (
                             <DeltaBadge value={row.deltaFailRatePtsVsPrev} unit="pt" invert />
-                          )}
-                        </div>
-                      </div>
-                      <div className="rounded-lg bg-bg-elevated/80 px-2.5 py-1.5">
-                        <div className="text-caption text-text-muted">{TC('metrics.revenuePerHour')}</div>
-                        <div className="mt-0.5 flex items-center gap-1.5 font-bold text-text-primary">
-                          <span>
-                            {row.avgRevenuePerHour > 0 ? `≈${num(row.avgRevenuePerHour)}` : '—'}
-                          </span>
-                          {row.deltaRevPerHourPctVsPrev !== null && (
-                            <DeltaBadge value={row.deltaRevPerHourPctVsPrev} />
                           )}
                         </div>
                       </div>

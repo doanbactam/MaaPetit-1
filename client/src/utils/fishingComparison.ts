@@ -414,7 +414,6 @@ export function buildSessionPairComparison(
       buildMetricRow('cph', sessionA.cph, sessionB.cph, false),
       buildMetricRow('catchRatePct', sessionA.catchRatePct, sessionB.catchRatePct, false),
       buildMetricRow('failRatePct', sessionA.failRatePct, sessionB.failRatePct, true),
-      buildMetricRow('revenuePerHour', sessionA.revenuePerHour, sessionB.revenuePerHour, false),
       buildMetricRow('catches', sessionA.catches, sessionB.catches, false),
       buildMetricRow('durationMins', durationMinsA, durationMinsB, false),
     ],

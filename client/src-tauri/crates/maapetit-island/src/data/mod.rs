@@ -409,7 +409,7 @@ pub fn project(
     json!({"scene":"fish","width":484,"height":115,"opacity":0.94,"theme":c["theme"],"today":today,"locked":false,"show_dot":false,"danger":false,
  "session":title,"version":version(row),"delta":delta(days,row),"more":c["more"],"status":l(if active{"liveFishing"}else{"liveIdle"}),"detail":detail,
  "accent":if active{0x38bdf8}else{0x94a3b8},"progress":if active{0.35}else{0.},
- "labels":[l("caughtLabel"),l("actualEfficiency"),l("estimatedEfficiency"),l("estimatedIncome")],
+ "labels":[l("caughtLabel"),l("actualEfficiency"),l("estimatedEfficiency"),l("speciesLabel")],
  "values":[format!("{}{}",prices::number(hits,s(c,"lang")),l("countUnit")),speed(actual),speed(estimated),income],
  "tabs":[{"title":l(if today{"speciesToday"}else{"speciesSession"}),"rows":rows}],
  "speciesPanel": species_panel,

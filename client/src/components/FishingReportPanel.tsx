@@ -48,12 +48,8 @@ import {
   type FishingClearTarget,
 } from '@/utils/fishingAccounts';
 import {
-  calcWeightedUnitPrice,
   estimateFishingProfit,
-  formatDough,
-  formatUnitDough,
   loadFishingProfitSettings,
-  lookupFishPriceInfo,
   saveFishingProfitSettings,
   type FishingProfitSettings,
 } from '@/utils/fishingProfit';
@@ -85,7 +81,6 @@ import { FishingEmptyIllustration, FishingHeaderBackdrop, RarityStarPill } from 
 import { FishingLocationFilterBar, WaterRaritySummaryBar } from './fishing/FishingLocationFilterBar';
 import { RadiantBadge } from './fishing/RadiantBadge';
 import { FishingComparisonCard } from './fishing/FishingComparisonCard';
-import { FishingQualityDonutCard } from './fishing/FishingQualityDonutCard';
 import { FishingSpeciesRankingCard } from './fishing/FishingSpeciesRankingCard';
 import { FishingTrendChart } from './fishing/FishingTrendChartCard';
 import {
@@ -1035,7 +1030,7 @@ export function FishingReportPanel({
         </div>
       </section>
 
-      {/* 顶部 4 张独立核心指标卡：渔获总数 / 钓鱼时长 / 每小时渔获 / 预计收益 */}
+      {/* 顶部 4 张独立核心指标卡：渔获总数 / 钓鱼时长 / 每小时渔获 / 识别鱼种 */}
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4 shrink-0">
         {/* 1. 渔获总数（按单鱼种筛选时同步切换为该鱼种数量与占比口径） */}
         <div className="mp-card mp-fish-card mp-fish-kpi p-3.5 sm:p-4 flex flex-col justify-between gap-2">
@@ -1198,8 +1193,8 @@ export function FishingReportPanel({
       ) : (
         <FishingLayout modules={{
           charts: (
-          <div className="grid grid-cols-1 gap-4 xl:grid-cols-12 shrink-0">
-            <section className="mp-card mp-fish-card xl:col-span-7 flex flex-col min-w-0">
+          <div className="grid grid-cols-1 gap-4 shrink-0">
+            <section className="mp-card mp-fish-card flex flex-col min-w-0">
               <div className="mp-card-head flex-wrap">
                 <div className="flex items-center gap-2 min-w-0">
                   <h2 className="mp-card-title truncate">
@@ -1394,15 +1389,6 @@ export function FishingReportPanel({
                 />
               )}
             </section>
-
-            {/* 右侧：品质与星级占比环形图 */}
-            <FishingQualityDonutCard
-              className="xl:col-span-5"
-              gold={scopeSnapshot.goldQuality}
-              purple={scopeSnapshot.purpleQuality}
-              normal={scopeSnapshot.normalQuality}
-              radiant={scopeSnapshot.radiant}
-            />
           </div>
           ),
           ranking: (
@@ -1601,27 +1587,12 @@ export function FishingReportPanel({
                     ) : (
                       <div className="flex flex-wrap gap-2">
                         {filteredDaySpecies.items.map((item) => {
-                          const { name, count: qty, rarity, radiantCount, sharePct } = item;
+                          const { name, count: qty, rarity, radiantCount } = item;
                           const active = fishFilter === name;
                           const locationTag = formatFishLocationTag(getFishHabitatInfo(name), t);
                           const locationTip = t('stats.fishing.locationFilter.locationTooltip', {
                             location: locationTag,
                           });
-                          const priceInfo = lookupFishPriceInfo(name, selectedDayRarityMap[name]);
-                          const unitWeighted = priceInfo
-                            ? calcWeightedUnitPrice(priceInfo.sellPrices, profitSettings.starWeights)
-                            : null;
-                          const chipTitle = priceInfo && unitWeighted !== null
-                            ? T('detail.chipTitle', {
-                                name: fishName(name),
-                                unit: formatUnitDough(unitWeighted),
-                                p1: priceInfo.sellPrices[0],
-                                p2: priceInfo.sellPrices[1],
-                                p3: priceInfo.sellPrices[2],
-                                qty,
-                                total: formatDough(unitWeighted * qty),
-                              })
-                            : undefined;
                           const chipHint = resolveFishCreatureId(name)
                             ? T('detail.chipHintMapped')
                             : T('detail.chipHintUnmapped');
@@ -1629,11 +1600,7 @@ export function FishingReportPanel({
                             <button
                               key={name}
                               type="button"
-                              data-mp-tooltip={
-                                chipTitle
-                                  ? `${chipTitle}\n${locationTip}\n${chipHint}`
-                                  : `${locationTip}\n${chipHint}`
-                              }
+                              data-mp-tooltip={`${locationTip}\n${chipHint}`}
                               aria-pressed={active}
                               onClick={(event) => handleSpeciesChipClick(name, active, event)}
                               onDoubleClick={() => handleSpeciesChipDoubleClick(name, active)}
@@ -1652,7 +1619,6 @@ export function FishingReportPanel({
                               <span>{fishName(name)}</span>
                               <RadiantBadge count={radiantCount} />
                               <strong className="font-bold">×{num(qty)}</strong>
-                              <span className="text-caption text-text-muted">{sharePct}%</span>
                             </button>
                           );
                         })}
@@ -1839,7 +1805,7 @@ export function FishingReportPanel({
                               )}
                               <div className="flex flex-wrap items-center gap-1.5">
                                 {filteredSessionFish.items.map((item) => {
-                                  const { name, count: qty, rarity, radiantCount, sharePct } = item;
+                                  const { name, count: qty, rarity, radiantCount } = item;
                                   const locationTag = formatFishLocationTag(getFishHabitatInfo(name), t);
                                   const locationTip = t('stats.fishing.locationFilter.locationTooltip', {
                                     location: locationTag,
@@ -1876,7 +1842,6 @@ export function FishingReportPanel({
                                       <span>{fishName(name)}</span>
                                       <RadiantBadge count={radiantCount} />
                                       <strong className="font-semibold">×{num(qty)}</strong>
-                                      <span className="text-caption text-text-muted">{sharePct}%</span>
                                     </button>
                                   );
                                 })}

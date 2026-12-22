@@ -8,7 +8,6 @@ struct Session {
     casts: f64,
     failures: f64,
     duration_secs: f64,
-    estimated_revenue: f64,
     // The shared stats offset uses JS toFixed(1) for this rate, not Math.round.
     cph: f64,
 }
@@ -25,7 +24,7 @@ fn tenth(value: f64) -> f64 {
 }
 
 impl Session {
-    fn metrics(&self) -> [f64; 6] {
+    fn metrics(&self) -> [f64; 5] {
         let rate = |n| {
             if self.casts > 0. {
                 tenth(n / self.casts * 100.).min(100.)
@@ -33,16 +32,10 @@ impl Session {
                 0.
             }
         };
-        let revenue = if self.duration_secs >= 30. && self.estimated_revenue > 0. {
-            (self.estimated_revenue / (self.duration_secs / 3600.)).round()
-        } else {
-            0.
-        };
         [
             self.cph,
             rate(self.catches),
             rate(self.failures),
-            revenue,
             self.catches,
             tenth(self.duration_secs / 60.),
         ]
@@ -83,9 +76,9 @@ impl Cache {
 
 fn compare([a, b]: &[Session; 2], beachcombing: bool) -> Comparison {
     let labels = if beachcombing {
-        ["效率", "捕获率", "未确认率", "时均收益", "收获数", "耗时"]
+        ["效率", "捕获率", "未确认率", "收获数", "耗时"]
     } else {
-        ["效率", "上鱼率", "失败率", "时均收益", "上鱼数", "耗时"]
+        ["效率", "上鱼率", "失败率", "上鱼数", "耗时"]
     };
     let count_unit = if beachcombing { "只" } else { "条" };
     labels
@@ -120,9 +113,7 @@ fn compare([a, b]: &[Session; 2], beachcombing: bool) -> Comparison {
             let values = [a, b].map(|v| match i {
                 0 => format!("{v:.1}/时"),
                 1 | 2 => format!("{v:.1}%"),
-                3 if v > 0. => format!("≈{v:.0}"),
-                3 => "—".to_owned(),
-                4 => format!("{v:.0}{count_unit}"),
+                3 => format!("{v:.0}{count_unit}"),
                 _ => format!("{v:.1}分"),
             });
             Metric {
@@ -147,8 +138,6 @@ struct Group {
     seconds: f64,
     valid_catches: f64,
     valid_seconds: f64,
-    revenue: f64,
-    revenue_seconds: f64,
 }
 
 impl Group {
@@ -218,11 +207,6 @@ impl Versions {
                         0.
                     }
                 };
-                let income = if g.revenue_seconds >= 30. {
-                    (g.revenue / (g.revenue_seconds / 3600.)).round()
-                } else {
-                    0.
-                };
                 let previous = groups.get(i + 1).map(Group::efficiency).unwrap_or_default();
                 VersionCard {
                     title: g.title.chars().take(64).collect(),
@@ -238,7 +222,7 @@ impl Versions {
                         "—".into()
                     },
                     detail: format!(
-                        "{rate_label} {:.1}%       {fail_label} {:.1}%       时均收益 ≈{income:.0}",
+                        "{rate_label} {:.1}%       {fail_label} {:.1}%",
                         rate(g.catches),
                         rate(g.failures)
                     ),
@@ -271,7 +255,7 @@ fn version_cards_scroll_one_at_a_time_and_keep_first_best() {
             .map(|n| {
                 serde_json::json!({
                     "title":"v1","count":2,"catches":n,"casts":25,"failures":2,"seconds":600,
-                    "validCatches":n,"validSeconds":600,"revenue":100,"revenueSeconds":300
+                    "validCatches":n,"validSeconds":600
                 })
             })
             .into(),
@@ -296,26 +280,25 @@ mod tests {
 
     #[test]
     fn pair_uses_points_for_rates_and_relative_percent_elsewhere() {
-        let sample = |catches, casts, failures, duration, revenue, cph| {
+        let sample = |catches, casts, failures, duration, cph| {
             json!({
                 "catches":catches,"casts":casts,"failures":failures,"durationSecs":duration,
-                "estimatedRevenue":revenue,"cph":cph
+                "cph":cph
             })
         };
-        let a = sample(8, 10, 2, 300, 1, 96);
-        let b = sample(10, 20, 0, 300, 100, 120);
+        let a = sample(8, 10, 2, 300, 96);
+        let b = sample(10, 20, 0, 300, 120);
         let mut cache = Cache::default();
         let rows = cache.project(&json!([a, b])).unwrap();
         assert_eq!(cache.project(&json!([a, b])), Some(rows.clone()));
-        assert_eq!(rows.len(), 6);
+        assert_eq!(rows.len(), 5);
         assert!(rows[0].delta.ends_with("-20.0%"));
         assert!(rows[1].delta.ends_with("30.0pt"));
         assert!(rows[2].delta.ends_with("20.0pt"));
-        assert_eq!(rows[3].bars, [8., 100.]);
-        assert_eq!(rows[4].bars, [80., 100.]);
-        assert!(rows[5].delta.ends_with("0.0%"));
+        assert_eq!(rows[3].bars, [80., 100.]);
+        assert!(rows[4].delta.ends_with("0.0%"));
         let rows = cache
-            .project(&json!([a, sample(0, 0, 0, 29, 100, 0)]))
+            .project(&json!([a, sample(0, 0, 0, 29, 0)]))
             .unwrap();
         assert!(rows[3].delta.ends_with('—'));
         assert_eq!(rows[3].bars, [100., 0.]);

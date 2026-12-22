@@ -10,13 +10,7 @@ import { FishingLocationFilterBar } from '@/components/fishing/FishingLocationFi
 import { RadiantBadge } from '@/components/fishing/RadiantBadge';
 import { Segmented } from '@/components/ui/Segmented';
 import type { FishRankingItem } from '@/utils/fishingDashboard';
-import {
-  calcWeightedUnitPrice,
-  formatDough,
-  formatUnitDough,
-  lookupFishPriceInfo,
-  type FishingProfitSettings,
-} from '@/utils/fishingProfit';
+import { type FishingProfitSettings } from '@/utils/fishingProfit';
 import { raritySortRank } from '@/utils/fishRarity';
 import {
   DEFAULT_FISH_LOCATION_FILTER,
@@ -50,7 +44,6 @@ const RANK_BADGE_STYLE = [
 export function FishingSpeciesRankingCard({
   items,
   fishFilter,
-  profitSettings,
   onSelectSpecies,
   onFilterSpecies,
   locationFilter: controlledLocationFilter,
@@ -174,23 +167,7 @@ export function FishingSpeciesRankingCard({
                 const locationTip = t('stats.fishing.locationFilter.locationTooltip', {
                   location: locationTag,
                 });
-                const priceInfo = lookupFishPriceInfo(item.name, item.rarity);
-                const unitWeighted = priceInfo
-                  ? calcWeightedUnitPrice(priceInfo.sellPrices, profitSettings.starWeights)
-                  : null;
-                const priceTitle =
-                  priceInfo && unitWeighted !== null
-                    ? t('stats.fishing.panel.detail.chipTitle', {
-                        name: displayName,
-                        unit: formatUnitDough(unitWeighted),
-                        p1: priceInfo.sellPrices[0],
-                        p2: priceInfo.sellPrices[1],
-                        p3: priceInfo.sellPrices[2],
-                        qty: item.count,
-                        total: formatDough(unitWeighted * item.count),
-                      })
-                    : displayName;
-                const rowTitle = `${priceTitle}\n${locationTip}`;
+                const rowTitle = `${displayName}\n${locationTip}`;
 
                 const barColorClass =
                   item.rarity === 'gold'

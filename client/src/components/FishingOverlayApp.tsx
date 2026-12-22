@@ -55,10 +55,6 @@ const DEFAULT_CONFIG: OverlayBackendConfig = {
   configSeq: 0,
 };
 
-function formatNumber(n: number): string {
-  return n.toLocaleString(uiLanguage());
-}
-
 function formatOneDecimal(n: number): string {
   return Number.isFinite(n) ? n.toFixed(1) : '0.0';
 }
@@ -103,9 +99,6 @@ function SpeciesRow({ item }: { item: OverlaySpeciesItem }) {
       <div className="flex items-center gap-2 shrink-0 tabular-nums">
         <span className={`w-3.5 text-center text-[10px] font-bold ${tierText}`}>{tierLabel}</span>
         <span className="w-8 text-right text-slate-200">×{item.count}</span>
-        <span className="w-12 text-right font-medium text-amber-300/95">
-          {item.estimatedRevenue !== null ? `≈${formatNumber(item.estimatedRevenue)}` : '—'}
-        </span>
       </div>
     </div>
   );
@@ -363,9 +356,6 @@ function ClassicFishingOverlay({ config, stats, nowTick, setConfig, toggleClickT
                   )}
                 </span>
               )}
-              {vm.hasAnyPricedFish && (
-                <span className="text-amber-300/95">≈{formatNumber(vm.estimatedRevenue)}</span>
-              )}
             </div>
           ) : (
             <span className="text-[11px] text-slate-300/80 truncate">
@@ -428,8 +418,8 @@ function ClassicFishingOverlay({ config, stats, nowTick, setConfig, toggleClickT
       {/* 展开详情区 */}
       {!config.collapsed && (
         <div className="px-3.5 py-2.5 space-y-2.5">
-          {/* 核心 5 项 KPI */}
-          <div className="grid grid-cols-5 gap-2 items-end">
+          {/* 核心 4 项 KPI */}
+          <div className="grid grid-cols-4 gap-2 items-end">
             <div>
               <div className="text-[10px] text-slate-400">{t('fishingOverlay.kpiCatches')}</div>
               <div className="text-[24px] font-bold leading-none text-white tabular-nums mt-0.5">
@@ -496,19 +486,9 @@ function ClassicFishingOverlay({ config, stats, nowTick, setConfig, toggleClickT
               </div>
             </div>
 
-            <div>
-              <div className="text-[10px] text-slate-400">{t('fishingOverlay.kpiRevenue')}</div>
-              <div className="text-[18px] font-bold leading-none text-amber-300 tabular-nums mt-1">
-                {vm.hasAnyPricedFish ? formatNumber(vm.estimatedRevenue) : '—'}
-                <span className="text-[10px] font-normal text-amber-200/75 ml-0.5">{t('fishingOverlay.currency')}</span>
-              </div>
-              <div className="text-[10px] text-slate-400 mt-1 tabular-nums">
-                {vm.hasAnyPricedFish ? t('fishingOverlay.avgPerFish', { n: formatOneDecimal(vm.avgRevenuePerFish) }) : t('fishingOverlay.pendingStats')}
-              </div>
-            </div>
           </div>
 
-          {/* 上一小时实际 vs 本小时预估 */}
+          {/* 上一小时实际 vs 本小时样本 */}
           {(vm.prevHour || vm.curHour) && (
             <div className="grid grid-cols-2 gap-3 border-t border-white/10 pt-2">
               <div>
@@ -632,7 +612,6 @@ function ClassicFishingOverlay({ config, stats, nowTick, setConfig, toggleClickT
               <span>
                 {t('fishingOverlay.todaySpecies', { species: vm.speciesCount, catches: vm.totalCatches })}
               </span>
-              <span>{t('fishingOverlay.revenueFormula')}</span>
             </div>
 
             {visibleSpecies.length > 0 ? (
