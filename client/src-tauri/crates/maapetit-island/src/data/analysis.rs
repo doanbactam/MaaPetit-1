@@ -1,4 +1,4 @@
-use super::{n, prices, rate, s, stamp, Selection};
+use super::{n, rate, s, stamp, Selection};
 use serde_json::{json, Value};
 use std::collections::HashSet;
 
@@ -14,11 +14,10 @@ struct Sample<'a> {
     seconds: f64,
     fail: f64,
     speed: f64,
-    revenue: f64,
 }
 impl Sample<'_> {
     fn pair(&self) -> Value {
-        json!({"catches":self.catches,"casts":self.casts,"failures":self.fail,"durationSecs":self.seconds,"estimatedRevenue":self.revenue,"cph":self.speed})
+        json!({"catches":self.catches,"casts":self.casts,"failures":self.fail,"durationSecs":self.seconds,"cph":self.speed})
     }
 }
 fn version_key(v: &str) -> ([u32; 3], bool, &str, u32) {
@@ -35,7 +34,7 @@ fn version_key(v: &str) -> ([u32; 3], bool, &str, u32) {
 fn versions(items: &[Sample]) -> Vec<Value> {
     let mut groups = std::collections::BTreeMap::new();
     for i in items {
-        let a = groups.entry(&i.version).or_insert([0.; 9]);
+        let a = groups.entry(&i.version).or_insert([0.; 7]);
         a[0] += 1.;
         a[1] += i.catches;
         a[2] += i.casts;
@@ -45,16 +44,12 @@ fn versions(items: &[Sample]) -> Vec<Value> {
             a[5] += i.catches;
             a[6] += i.seconds
         }
-        if i.seconds >= 30. && i.revenue > 0. {
-            a[7] += i.revenue;
-            a[8] += i.seconds
-        }
     }
     let mut groups: Vec<_> = groups.into_iter().collect();
     groups.sort_by(|a, b| version_key(b.0).cmp(&version_key(a.0)));
-    groups.into_iter().map(|(v,a)|json!({"title":if v.is_empty(){"历史未标记版本"}else{v},"count":a[0]as u64,"catches":a[1]as u64,"casts":a[2]as u64,"failures":a[3]as u64,"seconds":a[4],"validCatches":a[5],"validSeconds":a[6],"revenue":a[7],"revenueSeconds":a[8]})).collect()
+    groups.into_iter().map(|(v,a)|json!({"title":if v.is_empty(){"历史未标记版本"}else{v},"count":a[0]as u64,"catches":a[1]as u64,"casts":a[2]as u64,"failures":a[3]as u64,"seconds":a[4],"validCatches":a[5],"validSeconds":a[6]})).collect()
 }
-pub(super) fn panel(days: &Value, c: &Value, sel: Selection) -> Value {
+pub(super) fn panel(days: &Value, sel: Selection) -> Value {
     let tab = sel.tab;
     if tab == 0 {
         return Value::Null;
@@ -98,11 +93,6 @@ pub(super) fn panel(days: &Value, c: &Value, sel: Selection) -> Value {
                 seconds,
                 fail: n(row, "escaped") + n(row, "timeouts"),
                 speed: rate(catches, seconds),
-                revenue: if tab == 3 {
-                    0.
-                } else {
-                    prices::history(row, c)
-                },
                 key: 0,
             });
         }
@@ -330,7 +320,7 @@ fn strategy(items: &[Sample], sel: Selection) -> Value {
     json!({"tab":3,"rows":[],"filters":[scopes[scope]],"strategy":{"scopes":scopes,"scope":scope,"views":views,"view":view,"rows":rows,"minimum":{"sessions":2,"casts":20,"seconds":600},"pond":pond,"rate":goal,"count":overall.count,"average":overall.score(goal),"candidates":candidates}})
 }
 
-pub(super) fn panel_beachcombing(days: &Value, c: &Value, sel: Selection) -> Value {
+pub(super) fn panel_beachcombing(days: &Value, sel: Selection) -> Value {
     let tab = sel.tab;
     if tab == 0 {
         return Value::Null;
@@ -369,11 +359,6 @@ pub(super) fn panel_beachcombing(days: &Value, c: &Value, sel: Selection) -> Val
                 seconds,
                 fail: n(&row["meta"], "unconfirmed"),
                 speed: rate(catches, seconds),
-                revenue: if tab == 3 {
-                    0.
-                } else {
-                    prices::history_shore(row, c)
-                },
                 key: 0,
             });
         }

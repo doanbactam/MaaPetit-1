@@ -13,30 +13,15 @@ pub struct Snapshot {
     pub casts: u64,
     duration: u64,
     hour: Option<(u64, u64)>,
-    revenue: Option<u64>,
+    species: u64,
 }
 
-// This fixture is deliberately limited to one non-radiant species and
-// default settings. Vitest verifies the input against estimateFishingProfit.
-fn fixture_revenue(row: &Value) -> Option<u64> {
-    static PRICE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
-    let price = PRICE
-        .get_or_init(|| serde_json::from_str(include_str!("price.json")).expect("fixture price"));
-    let fish = row["fish"].as_object()?;
-    let n = fish.get(price["species"].as_str()?)?.as_u64()?;
-    if n == 0
-        || fish.len() != 1
-        || row["catches"].as_u64()? != n
-        || row["radiant_catches"].as_u64().unwrap_or(0) != 0
-        || row["radiant_fish"]
-            .as_object()
-            .is_some_and(|m| !m.is_empty())
-    {
-        return None;
-    }
-    let unit = price["unitWeighted"].as_f64()?;
-    let gain = price["soupMultiplier"].as_f64()? - 1.0;
-    Some((n as f64 * unit + (n - n % 2) as f64 * unit * gain).round() as u64)
+fn species_count(row: &Value) -> u64 {
+    row["fish"].as_object().map_or(0, |fish| {
+        fish.values()
+            .filter(|qty| qty.as_u64().unwrap_or(0) > 0)
+            .count() as u64
+    })
 }
 
 fn rate(count: u64, seconds: u64) -> String {
@@ -72,8 +57,7 @@ impl Snapshot {
             format!("{}条", grouped(self.catches)),
             actual,
             estimate,
-            self.revenue
-                .map_or_else(|| "—".into(), |v| format!("≈{}", grouped(v))),
+            format!("{}种", self.species),
         ]
     }
 }
@@ -109,7 +93,7 @@ fn read(doc: &Value, day: &str) -> Option<Snapshot> {
     let snapshot = Snapshot {
         duration: row["duration_secs"].as_u64().unwrap_or(0),
         hour,
-        revenue: fixture_revenue(row),
+        species: species_count(row),
         revision: row["revision"].as_u64()?,
         catches: row["catches"].as_u64()?,
         casts: row["casts"].as_u64()?,
@@ -257,28 +241,25 @@ impl Driver {
 mod tests {
     use super::*;
     #[test]
-    fn rates_and_price_follow_session_rules() {
-        let row = json!({"fish":{"蓝带荷包鱼":101},"catches":101});
+    fn rates_and_species_follow_session_rules() {
+        let row = json!({"fish":{"蓝带荷包鱼":101,"草鱼":0},"catches":101});
         let mut s = Snapshot {
             catches: 101,
             duration: 3600,
             hour: Some((2, 30)),
-            revenue: fixture_revenue(&row),
+            species: species_count(&row),
             ..Default::default()
         };
-        assert_eq!(s.values(), ["101条", "101.0/时", "240.0/时", "≈2,039"]);
+        assert_eq!(s.values(), ["101条", "101.0/时", "240.0/时", "1种"]);
         s.hour = Some((2, 29));
         assert_eq!(s.values()[2], "—/时");
         s.hour = None;
         assert_eq!(s.values()[2], "101.0/时");
         assert_eq!(
-            fixture_revenue(&json!({"fish":{"蓝带荷包鱼":101},"catches":101,"radiant_catches":1})),
-            None
+            species_count(&json!({"fish":{"蓝带荷包鱼":2,"鳇鱼":1},"catches":3})),
+            2
         );
-        assert_eq!(
-            fixture_revenue(&json!({"fish":{"other":101},"catches":101})),
-            None
-        );
+        assert_eq!(species_count(&json!({"catches":101})), 0);
     }
     #[test]
     fn projection_requires_the_exact_owned_session_and_day() {

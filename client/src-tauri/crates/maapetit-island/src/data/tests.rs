@@ -249,7 +249,8 @@ fn beachcombing_projection_covers_kpis_prices_trend_and_all_analysis_tabs() {
     assert_eq!(c.labels[0], "已赶海数");
     assert_eq!(c.values[0], "12只");
     assert_eq!(c.values[1], "72.0/时");
-    assert!(c.values[3].starts_with('≈'));
+    assert_eq!(c.values[3], "2种");
+    assert_eq!(c.labels[3], "物种数");
     assert_eq!(tab0["trend"][0][3], 12.0);
     assert_eq!(tab0["trend"][0][4], 1.0);
     assert_eq!(tab0["catchNotice"]["label"], "椰子螺");
@@ -500,9 +501,8 @@ fn species_panel_hardening_covers_today_fallback_book_prices_i18n_and_missing_at
     let now = DateTime::parse_from_rfc3339("2026-12-20T13:10:00+08:00")
         .unwrap()
         .to_utc();
-    // 1. Today mode falls back to latest session last_catch, supports book flat-price,
-    // hides ≈0 for unsold radiant-only catches, omits bogus 100.0% rate when meta.attempts is 0,
-    // and respects non-zh-CN localized words.
+    // 1. Today mode falls back to latest session last_catch, omits bogus 100.0% rate
+    // when meta.attempts is 0, and respects non-zh-CN localized words.
     let bdoc = json!({
         "stats": {
             "kinds": {
@@ -575,13 +575,11 @@ fn species_panel_hardening_covers_today_fallback_book_prices_i18n_and_missing_at
     assert_eq!(sp["filters"], json!(["All", "Radiant 1", "Gold 0", "Purple 0"]));
     assert_eq!(sp["summary"], "Capture rate — · unconfirmed 0");
     assert_eq!(out["values"][0], "3");
-    // Book flat price (2 * 50 = 100) is priced even without prices[2] array,
-    // and unsold radiant-only lobster does not render "≈0" in legacy rows.
-    assert_eq!(out["values"][3], "≈100");
+    assert_eq!(out["values"][3], "2种");
     let legacy_rows = out["tabs"][0]["rows"].as_array().unwrap();
     assert!(!legacy_rows
         .iter()
-        .any(|r| r.as_str().unwrap_or_default().contains("≈0")));
+        .any(|r| r.as_str().unwrap_or_default().contains('≈')));
 }
 
 #[test]

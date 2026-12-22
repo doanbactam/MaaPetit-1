@@ -65,7 +65,7 @@ impl Surface {
                 session: "海岸钓鱼 · 回放".into(),
                 version: String::new(),
                 delta: String::new(),
-                labels: ["已钓鱼数", "实际效率", "预估效率", "预计收益"].map(String::from),
+                labels: ["已钓鱼数", "实际效率", "本小时效率", "鱼种数"].map(String::from),
                 values: data.values(),
                 status: if active { "钓鱼中" } else { "已停止" }.into(),
                 detail: format!("抛竿 {} 次", data.casts),

@@ -414,7 +414,7 @@ pub fn project(
  "tabs":[{"title":l(if today{"speciesToday"}else{"speciesSession"}),"rows":rows}],
  "speciesPanel": species_panel,
  "catchNotice":{"owner":format!("{}:{}",today,s(row,"started_at")),"count":hits,"label":if rare{name}else{""},"rarity":last["rarity"].as_str().or(item["rarity"].as_str()).unwrap_or("normal"),"radiant":last["radiant"]==true},
- "trendTitle":l("trendTitle"),"trendEmpty":l("trendEmpty"),"perHour":l("perHour"),"trend":trend,"trendLabels":[l("seriesActual"),l("seriesEst"),l("seriesCatches"),l("seriesFails")],"analysis":analysis::panel(days,c,sel)})
+ "trendTitle":l("trendTitle"),"trendEmpty":l("trendEmpty"),"perHour":l("perHour"),"trend":trend,"trendLabels":[l("seriesActual"),l("seriesEst"),l("seriesCatches"),l("seriesFails")],"analysis":analysis::panel(days,sel)})
 }
 
 fn pick_shore<'a>(days: &'a Value, day: &str, run: Option<&str>) -> Option<(&'a str, &'a Value)> {
@@ -717,8 +717,8 @@ pub fn project_beachcombing(
         "labels": [
             or_word("beachCaughtLabel", "已赶海数"),
             or_word("actualEfficiency", "实际效率"),
-            or_word("estimatedEfficiency", "预估效率"),
-            or_word("estimatedIncome", "预计收益")
+            or_word("estimatedEfficiency", "本小时效率"),
+            or_word("speciesLabel", "物种数")
         ],
         "values": [
             format!("{}{unit}", prices::number(hits, s(c, "lang"))),
@@ -745,11 +745,11 @@ pub fn project_beachcombing(
         "trend": trend,
         "trendLabels": [
             or_word("seriesActual", "实际效率"),
-            or_word("seriesEst", "预估效率"),
+            or_word("seriesEst", "本小时效率"),
             or_word("beachSeriesCatches", "收获数"),
             or_word("beachSeriesUnconfirmed", "未确认")
         ],
-        "analysis": analysis::panel_beachcombing(days, c, sel)
+        "analysis": analysis::panel_beachcombing(days, sel)
     })
 }
 

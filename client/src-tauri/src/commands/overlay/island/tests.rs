@@ -18,8 +18,8 @@ fn fixture(scene: &str, theme: &str) -> FishingOverlayOptions {
         native_summary: Some(json!({
             "scene":scene,"width":484,"height":115,"theme":theme,"opacity":0.94,"today":false,"locked":true,
             "show_dot":false,"danger":false,"session":title,"version":"","delta":"",
-            "labels":["已钓鱼数","实际效率","预估效率","预计收益"],
-            "values":["100条","100.0/时","100.0/时","≈2,022"],
+            "labels":["已钓鱼数","实际效率","本小时效率","鱼种数"],
+            "values":["100条","100.0/时","100.0/时","4种"],
             "metricLabels":["本场","种类","紫色","金色","焕彩"],"rankNames":[],
             "status":if fish {"钓鱼中"} else {"新增 2"},
             "detail":"抛竿 100 次","progress":0.5,"accent":3718648
