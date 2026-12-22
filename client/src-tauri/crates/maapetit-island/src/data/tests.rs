@@ -287,8 +287,9 @@ fn beachcombing_projection_covers_kpis_prices_trend_and_all_analysis_tabs() {
     let mut cmp = crate::comparison::Cache::default();
     let metrics = cmp.project_for(&tab1["analysis"]["pair"], true).unwrap();
     assert_eq!(metrics[1].label, "捕获率");
-    assert_eq!(metrics[4].label, "收获数");
-    assert!(metrics[4].values[0].ends_with('只'));
+    assert_eq!(metrics[3].label, "收获数");
+    assert!(metrics[3].values[0].ends_with('只'));
+    assert_eq!(metrics.len(), 5);
 
     let tab2 = project_beachcombing(
         &doc,

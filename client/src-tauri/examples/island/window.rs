@@ -54,6 +54,7 @@ impl Surface {
             let frame = Capsule {
                 drawer: None,
                 panel: None,
+                scene: "fish".into(),
                 width,
                 height,
                 theme: "dark".into(),
@@ -70,6 +71,7 @@ impl Surface {
                 status: if active { "钓鱼中" } else { "已停止" }.into(),
                 detail: format!("抛竿 {} 次", data.casts),
                 progress: 0.,
+                shimmer: 0.,
                 accent: 0x38bdf8,
             };
             let pixels = render(&frame)?;
