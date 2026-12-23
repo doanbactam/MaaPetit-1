@@ -85,6 +85,21 @@ def test_release_cooking_names_match_source_for_all_languages(monkeypatch, tmp_p
             assert installed(name) == source(name)
 
 
+def test_filled_overlay_sentences_follow_the_client_language(monkeypatch):
+    monkeypatch.setattr("maapetit.agent.cooking_text.mxu_config", lambda root: {"settings": {"language": "vi-VN"}})
+    text = CookingText.load()
+    assert text("已停止查找食材。") == "Đã dừng tìm nguyên liệu."
+    assert text("没有探索：图鉴收集里已经有了，不用探索") == "Chưa khám phá: Đã có trong bộ sưu tập, không cần khám phá"
+    assert text("没能切换到煮锅，请检查底部的厨具栏。") == "Không chuyển được sang Nồi. Hãy kiểm tra thanh dụng cụ phía dưới."
+    assert text("库存扫描没有读到任何格子：已停止盘点。") == "Quét kho không đọc được ô nào: Đã dừng kiểm kê."
+    assert "trang 2" in text("「简单」第 2 屏未确认卡片或等级锁，停止扫描。")
+    assert "简单" not in text("「简单」第 2 屏未确认卡片或等级锁，停止扫描。")
+    filled = text("探索成功（用了鲑鱼（白色））")
+    assert filled != "探索成功（用了鲑鱼（白色））"
+    assert "鲑鱼" not in filled and "白色" not in filled
+    assert CookingText()("已停止查找食材。") == "已停止查找食材。"
+
+
 def test_overlay_templates_keep_all_placeholders():
     from string import Formatter
 
