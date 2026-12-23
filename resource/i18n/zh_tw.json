@@ -746,5 +746,7 @@
   "option.Beachcombing_RechaseConfidence.description": "預設 18%。出鉗後，原目標仍在附近且達到此分數才會再追。調低可減少漏追，也可能追錯。不影響新目標辨識。",
   "option.Beachcombing_RechaseConfidence.input.rechase_confidence_percent.label": "出鉗後再追置信度（%）",
   "option.Beachcombing_Debug.label": "儲存額外診斷截圖",
-  "option.Beachcombing_Debug.description": "每次退出都會在 debug/beachcombing 儲存最後一幀，並遮住 UID。開啟後另存丟失目標的截圖和追蹤細節。若已開啟錯誤診斷，診斷截圖可能隨失敗報告上傳。"
+  "option.Beachcombing_Debug.description": "每次退出都會在 debug/beachcombing 儲存最後一幀，並遮住 UID。開啟後另存丟失目標的截圖和追蹤細節。若已開啟錯誤診斷，診斷截圖可能隨失敗報告上傳。",
+  "option.InlandLakeFishing_FastBite.label": "快速咬鉤識別（實驗性）",
+  "option.InlandLakeFishing_FastBite.description": "預設關閉。開啟後優先在浮漂或拋竿落點附近識別咬鉤圖示，並定期檢查原搜尋區域。若漏提竿增多，請關閉以恢復原識別方式。兩種模式均記錄逐竿效能日誌。"
 }

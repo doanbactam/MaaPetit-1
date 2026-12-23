@@ -32,6 +32,7 @@ import {
   type AlbumSectionKey,
 } from '@/utils/albumProgress';
 import { clearCorrections, correctionCount } from '@/utils/albumCorrections';
+import { localizeAlbumReportLine, localizeAlbumReportLines } from '@/utils/albumReportText';
 import { DialogFrame } from '../ui/DialogFrame';
 import { Button } from '../ui/Button';
 
@@ -380,10 +381,10 @@ export function AlbumControls({ section }: { section?: AlbumSectionKey }) {
           <div className="space-y-1.5">
             <div className="font-medium text-text-secondary">{t('album.logs')}</div>
             <span className="sr-only" aria-live="polite">
-              {lines[lines.length - 1] ?? ''}
+              {localizeAlbumReportLine(lines[lines.length - 1] ?? '')}
             </span>
             <pre className="max-h-32 overflow-auto rounded-md border border-border bg-bg-canvas p-2.5 font-mono text-caption leading-5 text-text-secondary whitespace-pre-wrap break-words">
-              {lines.length ? [...lines].reverse().join('\n') : t('album.idle')}
+              {lines.length ? localizeAlbumReportLines([...lines].reverse()).join('\n') : t('album.idle')}
             </pre>
           </div>
         </div>

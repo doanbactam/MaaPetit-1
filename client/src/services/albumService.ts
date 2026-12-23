@@ -26,6 +26,7 @@ import { recallChoices, rememberChoices } from '@/utils/albumCorrections';
 import { apiGet } from '@/utils/backendApi';
 import i18n from '@/i18n';
 import { isTauri } from '@/utils/paths';
+import { localizeAlbumReportLine } from '@/utils/albumReportText';
 import { syncCollectedIngredients } from '@/services/cuisineCollectedSync';
 import { cuisineDishProgressStorage } from '@/stores/cuisineRecordStore';
 
@@ -564,7 +565,7 @@ export async function startAlbum(): Promise<void> {
         if (lines.length) {
           useAlbum.setState({ lines });
           if (report?.status === 'failed') {
-            return lines[lines.length - 1] || i18n.t('album.failed');
+            return localizeAlbumReportLine(lines[lines.length - 1] || '') || i18n.t('album.failed');
           }
         }
         return i18n.t('album.failed');
@@ -583,16 +584,20 @@ export async function startAlbum(): Promise<void> {
       onError: (message, aborted) => {
         finished = true;
         const line = aborted ? i18n.t('album.stopped') : message;
-        useAlbum.setState((state) => ({
-          lines: state.lines[state.lines.length - 1] === line ? state.lines : [...state.lines, line],
-        }));
+        useAlbum.setState((state) => {
+          const last = state.lines[state.lines.length - 1];
+          if (last === line || (last && localizeAlbumReportLine(last) === line)) return state;
+          return { lines: [...state.lines, line] };
+        });
       },
     });
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
-    useAlbum.setState((state) => ({
-      lines: state.lines[state.lines.length - 1] === message ? state.lines : [...state.lines, message],
-    }));
+    useAlbum.setState((state) => {
+      const last = state.lines[state.lines.length - 1];
+      if (last === message || (last && localizeAlbumReportLine(last) === message)) return state;
+      return { lines: [...state.lines, message] };
+    });
     notifyToast('error', message);
   } finally {
     finished = true;

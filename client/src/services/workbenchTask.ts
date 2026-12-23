@@ -9,7 +9,7 @@ import {
 import { computeResourcePaths } from '@/utils/resourcePath';
 import { generateTaskPipelineOverride } from '@/utils/pipelineOverride';
 import { buildPiEnvVars } from '@/utils/piEnv';
-import { getInterfaceLangKey } from '@/i18n';
+import i18n, { getInterfaceLangKey } from '@/i18n';
 import { isTauri } from '@/utils/paths';
 import { focusWindow } from '@/utils/windowUtils';
 import { startGlobalCallbackListener, waitForCtrlResult, waitForResResult, waitForTaskResult } from '@/components/connection/callbackCache';
@@ -54,11 +54,11 @@ export async function runWorkbenchTask({
   let runId: string | undefined;
   let cleanup: RunCleanup = 'preparationFailed';
   let timer: number | undefined;
-  const check = () => { if (signal.aborted) throw new Error(`${label}已停止`); };
+  const check = () => { if (signal.aborted) throw new Error(i18n.t('common.taskStopped', { label })); };
   try {
-    if (!allowWeb && !isTauri()) throw new Error(`请在桌面客户端${label}。`);
+    if (!allowWeb && !isTauri()) throw new Error(i18n.t('common.taskDesktopOnly', { label }));
     const state = useAppStore.getState();
-    const busy = `请等待当前任务结束后再${label}。`;
+    const busy = i18n.t('common.taskWaitBusy', { label });
     const starting =
       typeof document !== 'undefined' && document.documentElement?.dataset?.maapetitStarting === 'yes';
     if (starting || dailyWindowReserved() || state.instances.some((instance) => instance.isRunning)) {
@@ -74,15 +74,15 @@ export async function runWorkbenchTask({
       preferredName || activeInstance?.controllerName,
     );
     const resource = pi?.resource[0];
-    if (!pi || !controller || !resource) throw new Error('请先加载项目资源。');
+    if (!pi || !controller || !resource) throw new Error(i18n.t('common.taskNeedResources'));
     if (requiresUnlockedWorkstation(controller.type) && await maaService.isWorkstationLocked()) {
-      throw new Error(`请解锁桌面后再${label}。`);
+      throw new Error(i18n.t('common.taskUnlockDesktop', { label }));
     }
     check();
     release = await reserveDailyWindow();
     check();
     const backend = await maaService.getAllStates();
-    if (!backend) throw new Error('无法读取任务状态。');
+    if (!backend) throw new Error(i18n.t('common.taskStateUnavailable'));
     if (Object.values(backend.instances).some((item) => item.isRunning)) throw new Error(busy);
     if (!state.maaInitialized) await maaService.init();
     await startGlobalCallbackListener();
@@ -93,12 +93,12 @@ export async function runWorkbenchTask({
       mode: state.hdrCaptureMode,
       brightness: state.hdrBrightness,
     });
-    if (!connection) throw new Error('请先打开游戏。');
+    if (!connection) throw new Error(i18n.t('common.taskNeedGame'));
     runId = await maaService.beginManual(instanceId);
     stopKeepAlive = maaService.keepPreparationAlive?.(instanceId, runId);
     const ctrlId = await maaService.connectController(instanceId, connection.config, runId);
     state.registerCtrlIdName(instanceId, ctrlId, connection.deviceName, connection.targetType);
-    if (await waitForCtrlResult(ctrlId) !== 'succeeded') throw new Error('连接游戏窗口失败。');
+    if (await waitForCtrlResult(ctrlId) !== 'succeeded') throw new Error(i18n.t('common.taskConnectFailed'));
     await syncDisplayProfile(instanceId);
     check();
     // Re-read store after init() and syncDisplayProfile() so updated display profile
@@ -110,7 +110,7 @@ export async function runWorkbenchTask({
       runId,
     );
     const loaded = await Promise.all(resources.map((value) => waitForResResult(value, 60000)));
-    if (!resources.length || loaded.some((result) => result !== 'succeeded')) throw new Error(`${label}资源加载失败。`);
+    if (!resources.length || loaded.some((result) => result !== 'succeeded')) throw new Error(i18n.t('common.taskResourceFailed', { label }));
     check();
     const task: SelectedTask = { id: instanceId, taskName, enabled: true, expanded: false, optionValues: {} };
     const definition = { ...pi, task: [...pi.task, { name: taskName, label, entry }] };
@@ -126,16 +126,16 @@ export async function runWorkbenchTask({
     stopKeepAlive = undefined;
     cleanup = 'stop';
     ids.forEach((value) => latest.registerTaskIdName(value, label));
-    if (ids.length !== 1) throw new Error(`${label}提交失败。`);
+    if (ids.length !== 1) throw new Error(i18n.t('common.taskSubmitFailed', { label }));
     check();
     onStarted?.();
     if (poll) timer = window.setInterval(() => void poll(), pollIntervalMs);
     const outcome = await waitForTaskResult(ids[0], { signal });
     cleanup = 'collect';
     check();
-    if (outcome !== 'succeeded') throw new Error((await failureDetail?.()) || `${label}未完成，请查看日志。`);
+    if (outcome !== 'succeeded') throw new Error((await failureDetail?.()) || i18n.t('common.taskIncomplete', { label }));
     if (onSuccess) await onSuccess();
-    else if (!poll) toast.success(`${label}完成`);
+    else if (!poll) toast.success(i18n.t('common.taskDone', { label }));
   } catch (error) {
     const message = String(error instanceof Error ? error.message : error);
     onError?.(message, signal.aborted);
@@ -151,7 +151,7 @@ export async function runWorkbenchTask({
           runId,
           cleanup === 'preparationFailed' && signal.aborted ? 'preparationCancelled' : cleanup,
         );
-        if (!stopped) toast.error(`${label}尚未停止，请稍后再试。`);
+        if (!stopped) toast.error(i18n.t('common.taskStillStopping', { label }));
       }
       if (created && stopped) await maaService.destroyInstance(instanceId);
     } catch (error) {

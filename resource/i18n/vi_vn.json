@@ -744,5 +744,9 @@
   "option.Beachcombing_RechaseConfidence.description": "Mặc định 18%. Sau khi kẹp, chỉ đuổi lại mục tiêu cũ ở gần nếu đạt ngưỡng này. Giảm ngưỡng giúp ít bỏ sót hơn nhưng có thể đuổi nhầm. Độc lập với lần phát hiện ban đầu.",
   "option.Beachcombing_RechaseConfidence.input.rechase_confidence_percent.label": "Độ tin cậy khi đuổi lại sau khi kẹp (%)",
   "option.Beachcombing_Debug.label": "Lưu thêm ảnh chẩn đoán",
-  "option.Beachcombing_Debug.description": "Khi thoát luôn lưu khung hình cuối đã che UID trong debug/beachcombing. Bật để lưu thêm ảnh khi mất mục tiêu và nhật ký chi tiết. Ảnh chẩn đoán có thể được gửi kèm báo cáo lỗi nếu bật tính năng đó."
+  "option.Beachcombing_Debug.description": "Khi thoát luôn lưu khung hình cuối đã che UID trong debug/beachcombing. Bật để lưu thêm ảnh khi mất mục tiêu và nhật ký chi tiết. Ảnh chẩn đoán có thể được gửi kèm báo cáo lỗi nếu bật tính năng đó.",
+  "option.InlandLakeFishing_CastStrategy.description": "Ngắm nhanh dự đoán (mặc định) mở rộng Ngắm nhanh trực tiếp bằng theo dõi vận tốc sau khi dừng, thời gian thiết bị đã học, tầm ném hai bờ, xử lý bóng cá bị che và dung sai thả 40 px. Ngắm nhanh trực tiếp giữ cách đẩy thẳng cũ để so sánh hoặc quay lại. Kiểm tra lại tâm tiếp cận bằng các bước nhỏ mà không dựa vào mô hình hệ số. Quăng vẩy 2.0 hiệu chuẩn riêng trục ngang và dọc. Ngắm hiệu chuẩn độc lập tự đo vùng tới được và hệ số tám hướng. Cả năm cách đều kiểm tra vòng trắng đặc trước khi thả.",
+  "option.InlandLakeFishing_CastStrategy.case.predictive_flick": "Ngắm nhanh dự đoán",
+  "option.InlandLakeFishing_FastBite.label": "Nhận diện cá cắn nhanh (thử nghiệm)",
+  "option.InlandLakeFishing_FastBite.description": "Mặc định tắt. Khi bật, ưu tiên vùng quanh phao hoặc điểm ném và định kỳ kiểm tra vùng tìm cũ. Nếu bỏ lỡ nhiều cú cắn hơn, hãy tắt để trở lại cách nhận diện cũ. Cả hai chế độ đều ghi thời gian từng lần ném."
 }
